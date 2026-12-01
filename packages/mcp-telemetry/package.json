@@ -1,0 +1,46 @@
+{
+  "name": "@sbissoli/mcp-telemetry",
+  "version": "0.1.0",
+  "description": "Leitura do envelope da resposta de um servidor MCP para a telemetria: separa 'o servidor devolveu HTTP 200' de 'esta mensagem JSON-RPC falhou, e com que classe', lendo SSE ou JSON cru num ramo teado do corpo, sem segurar bytes do cliente e com prazo para streams que não terminam (subscriptions/listen)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SidneyBissoli/mcp-br-commons.git",
+    "directory": "packages/mcp-telemetry"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.2"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "telemetry",
+    "json-rpc",
+    "sse",
+    "cloudflare-workers",
+    "observability"
+  ],
+  "author": "Sidney da Silva Pereira Bissoli <sbissoli76@gmail.com>",
+  "license": "MIT"
+}

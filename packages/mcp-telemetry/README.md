@@ -1,0 +1,81 @@
+# @sbissoli/mcp-telemetry
+
+Reads the **envelope** of an MCP server's response for telemetry: it turns "the server
+answered HTTP 200" into "this JSON-RPC message succeeded / failed, and with which class".
+It reads SSE or raw JSON from a **tee'd branch** of the body, never holds the client's
+bytes, never throws, and has a **deadline** for streams that never end
+(`subscriptions/listen`).
+
+*Em português: [LEIA-ME.md](./LEIA-ME.md).* Names in the API are in Portuguese; the
+glossary is at the end.
+
+## Why
+
+The MCP protocol writes errors **inside** the message and leaves HTTP at 200. Measured in
+production (2026-09-24, four servers): a schema rejection answers 200 with
+`result.isError: true`; an unknown tool answers 200 with JSON-RPC code −32602. Telemetry
+that decides by HTTP counts those failures as successes — or, when the tool hook never ran,
+does not count them at all.
+
+The reader started in one server and was copied to six others; by 2026-12-01 the seven
+copies had drifted (232 to 296 lines). This package is the single copy. What differed
+between them — how a failure is *named* — is injected by each server through
+`ClassificadorDeErro`.
+
+## Usage (Cloudflare Worker)
+
+```ts
+import { desfechosDoCorpo, resolveDesfecho, teeResposta, type ClassificadorDeErro } from "@sbissoli/mcp-telemetry";
+import { classeDoErroRpc, classifyError, errorText, type ErrorClass } from "./call-shape.js";
+
+const classificador: ClassificadorDeErro<ErrorClass> = {
+  erroRpc: (codigo, mensagem) => classeDoErroRpc(codigo, mensagem),
+  erroDeFerramenta: (result) => classifyError(errorText(result)),
+};
+
+const { paraCliente, paraLeitura } = teeResposta(response);
+if (paraLeitura) {
+  ctx.waitUntil(
+    desfechosDoCorpo(paraLeitura, classificador).then((desfechos) => {
+      const d = resolveDesfecho(String(rpcId), desfechos, response.status >= 400);
+      // record d.erro / d.classe
+    }),
+  );
+}
+return paraCliente;
+```
+
+## The deadline
+
+Measured on 2026-12-01 with `wrangler tail`: `subscriptions/listen` (MCP protocol
+2026-07-28) is a POST whose stream stays open while the client listens (272 s in the case
+seen). A reader waiting for the end of that stream is cancelled by Cloudflare 30 s after
+the invocation ends ("waitUntil() tasks did not complete…", 9–22 per hour), and the call's
+telemetry line is lost. `desfechosDoCorpo` stops at `PRAZO_LEITURA_ENVELOPE_MS` (20 s, or
+`{ prazoMs }`), records what it read, and cancels **only its own branch** of the tee — the
+client's branch is untouched (tested).
+
+## Rules
+
+- Never throws, never holds client bytes. Anything not understood becomes "no outcome",
+  and `resolveDesfecho` falls back to HTTP.
+- A "soft error" (a success whose payload says "nothing found") is a success.
+- Two caps: an SSE event over `MAX_EVENTO_BYTES` (64 KiB) is dropped unparsed; at most
+  `MAX_DESFECHOS` (64) responses per body.
+
+## Glossary
+
+| Name | Meaning |
+|---|---|
+| `desfecho` | outcome of one JSON-RPC message (`erro`, `classe`) |
+| `ClassificadorDeErro` | the server's error-class rule (`erroRpc`, `erroDeFerramenta`) |
+| `desfechoDaResposta` | outcome of one JSON-RPC response object |
+| `LeitorDeEnvelope` | incremental reader of SSE / raw JSON text |
+| `desfechosDoCorpo` | reads a stream (with deadline) and returns outcomes by `id` |
+| `resolveDesfecho` | outcome of one request message, falling back to HTTP |
+| `teeResposta` | splits a Response body: client branch + reading branch |
+| `prazoMs` | deadline in milliseconds |
+
+## License
+
+MIT

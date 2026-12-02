@@ -4,6 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte — cada servidor faz
 bump explícito).
 
+## [0.2.0] — 2026-12-02
+
+### Adicionado
+
+- Nomes de parâmetro e de chave configuráveis, com os do senado como padrão (nada muda para quem já usa): o
+  portfólio mistura pt e en, e o medical chama o tamanho da página de `max_results` e o total de
+  `total_count`. `limitesAnunciados(tools, { limite, paginadores })`, `argsDoTeto(caso, limite, nomeDoLimite)`
+  e, em `objetosSemTotal`, `chaveDaContagem` e `chavesDoTotal`. Tipo novo `NomesDosParametros`;
+  `LimiteDaTool.paginador` passa a `string`.
+
 ## [0.1.0] — 2026-12-02
 
 ### Adicionado

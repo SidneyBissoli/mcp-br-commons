@@ -38,4 +38,5 @@ export {
   limitesAnunciados,
   type CasoAmplo,
   type LimiteDaTool,
+  type NomesDosParametros,
 } from "./tamanho.js";

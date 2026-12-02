@@ -184,3 +184,19 @@ written below.
 | `remediar` | remediate |
 | `zona-cinzenta` | grey zone |
 | `despriorizar-refatoracao` | deprioritise refactoring |
+
+
+## Answer eval (`@sbissoli/mcp-evals/answers`)
+
+Layer 4b of the portfolio's four-layer test plan: one question per tool, asked to a real model through
+`claude -p` against ONE MCP server (`--strict-mcp-config`, `--restricted`, `--tools ""`), judged by regex facts
+the final answer must (and must not) hold and by the tool that was called. Runs on the logged-in CLI's Claude
+subscription: the runner strips `ANTHROPIC_API_KEY`/`ANTHROPIC_AUTH_TOKEN` from the child's environment.
+
+```ts
+import { runAnswerEval } from "@sbissoli/mcp-evals/answers";
+const { outcomes } = await runAnswerEval({ server: "myserver", defaultUrl: "https://example.com/mcp", questions });
+process.exit(outcomes.every((o) => !o.error && o.toolOk && !o.missing.length && !o.forbidden.length) ? 0 : 1);
+```
+
+A partial run (`--only id…`) appends to the day's report (`evals/results/answers-<date>.md`); a complete run overwrites it.

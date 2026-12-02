@@ -3,6 +3,18 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 semver; em 0.x, superfície publicada que muda é minor.
 
+## [0.3.0] — 2026-12-02
+
+### Adicionado
+
+- **Avaliação de respostas (camada 4b) em `@sbissoli/mcp-evals/answers`**: uma pergunta por tool, feita a um modelo real
+  pelo `claude -p` contra UM servidor MCP (`--strict-mcp-config`, `--restricted`, `--tools ""`), julgada por fatos em
+  regex que a resposta final tem de ter (e não ter) e pela tool chamada. Roda na assinatura da CLI: o executor tira
+  `ANTHROPIC_API_KEY`/`ANTHROPIC_AUTH_TOKEN` do ambiente do filho. `runAnswerEval({ server, defaultUrl, questions })`
+  e as funções puras `parseStreamJson`, `judge`, `passed`, `reportLines`, `writeReport`. Extraída das duas cópias
+  (senado e medical), que só diferiam no nome do servidor, no endereço e no conserto da rodada parcial do senado: uma
+  rodada `--only` se ACRESCENTA ao relatório do dia em vez de apagá-lo.
+
 ## [0.2.2] — 2026-10-08
 
 Documentação, licença e o piso de um peer: código e API NÃO mudam.

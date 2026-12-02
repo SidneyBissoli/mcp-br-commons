@@ -165,3 +165,12 @@ npm run build
 ```
 
 Dependências: `zod` ^4 como peer (para `z.toJSONSchema` no extrator); `@modelcontextprotocol/client` ^2 como peer OPCIONAL (só o subpath `./session` o carrega, por import dinâmico).
+
+
+## Avaliação de respostas (`@sbissoli/mcp-evals/answers`)
+
+Camada 4b do plano de quatro camadas do portfólio: uma pergunta por ferramenta, feita a um modelo real pelo
+`claude -p` contra UM servidor MCP (`--strict-mcp-config`, `--restricted`, `--tools ""`), julgada por fatos em regex
+que a resposta final tem de ter (e não ter) e pela ferramenta chamada. Roda na assinatura da CLI logada: o executor
+tira `ANTHROPIC_API_KEY`/`ANTHROPIC_AUTH_TOKEN` do ambiente do filho. Rodada parcial (`--only id…`) se acrescenta ao
+relatório do dia; a completa o substitui.

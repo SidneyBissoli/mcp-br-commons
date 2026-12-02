@@ -28,7 +28,18 @@ export interface LimiteDaTool {
   maximo: number;
   padrao?: number;
   /** O parâmetro que alcança os itens além do `limite`, se a tool tiver um. */
-  paginador?: (typeof PAGINADORES)[number];
+  paginador?: string;
+}
+
+/**
+ * Os nomes de parâmetro de cada servidor (o portfólio mistura pt e en: o senado usa `limite`/`pagina`, o
+ * medical `max_results`). Padrão: os do senado.
+ */
+export interface NomesDosParametros {
+  /** O parâmetro do tamanho da página. Padrão: `limite`. */
+  limite?: string;
+  /** Os parâmetros que alcançam o resto de uma lista cortada. Padrão: `PAGINADORES`. */
+  paginadores?: readonly string[];
 }
 
 interface ToolAnunciada {
@@ -37,16 +48,18 @@ interface ToolAnunciada {
 }
 
 /** O `limite` que cada tool anuncia (máximo e padrão do JSON Schema) e o parâmetro de página, se houver. */
-export function limitesAnunciados(tools: readonly ToolAnunciada[]): Map<string, LimiteDaTool> {
+export function limitesAnunciados(tools: readonly ToolAnunciada[], nomes: NomesDosParametros = {}): Map<string, LimiteDaTool> {
+  const nomeDoLimite = nomes.limite ?? "limite";
+  const paginadores = nomes.paginadores ?? PAGINADORES;
   const out = new Map<string, LimiteDaTool>();
   for (const t of tools) {
     const props = ((t.inputSchema as { properties?: unknown } | undefined)?.properties ?? {}) as Record<
       string,
       { maximum?: number; default?: number }
     >;
-    const lim = props.limite;
+    const lim = props[nomeDoLimite];
     if (typeof lim?.maximum !== "number") continue;
-    const paginador = PAGINADORES.find((p) => p in props);
+    const paginador = paginadores.find((p) => p in props);
     out.set(t.name, {
       maximo: lim.maximum,
       ...(typeof lim.default === "number" ? { padrao: lim.default } : {}),
@@ -56,7 +69,7 @@ export function limitesAnunciados(tools: readonly ToolAnunciada[]): Map<string, 
   return out;
 }
 
-/** Os args do portão de teto de um caso amplo: `teto` (ou `args`) com `limite` = o máximo anunciado. */
-export function argsDoTeto(caso: CasoAmplo, limite: LimiteDaTool): Record<string, unknown> {
-  return { ...(caso.teto ?? caso.args), limite: limite.maximo };
+/** Os args do portão de teto de um caso amplo: `teto` (ou `args`) com o limite = o máximo anunciado. */
+export function argsDoTeto(caso: CasoAmplo, limite: LimiteDaTool, nomeDoLimite = "limite"): Record<string, unknown> {
+  return { ...(caso.teto ?? caso.args), [nomeDoLimite]: limite.maximo };
 }

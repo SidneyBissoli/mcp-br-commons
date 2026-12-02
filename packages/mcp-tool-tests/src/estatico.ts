@@ -21,6 +21,10 @@ export const FUNCAO_DE_REGISTRO = /^register/;
 
 export interface OpcoesDaGuardaDeTotal {
   espalhamentoDoPaginador?: RegExp;
+  /** A chave da contagem da página. Padrão: `count`. */
+  chaveDaContagem?: string;
+  /** As chaves que valem como total da lista inteira. Padrão: `["total"]`. */
+  chavesDoTotal?: readonly string[];
   registroDeTool?: RegExp;
   funcaoDeRegistro?: RegExp;
 }
@@ -130,6 +134,12 @@ export function objetosSemTotal(arquivo: string, src: string, opcoes: OpcoesDaGu
   const espalhamento = opcoes.espalhamentoDoPaginador ?? ESPALHAMENTO_DO_PAGINADOR;
   const registroDeTool = opcoes.registroDeTool ?? REGISTRO_DE_TOOL;
   const funcaoDeRegistro = opcoes.funcaoDeRegistro ?? FUNCAO_DE_REGISTRO;
+  const contagem = opcoes.chaveDaContagem ?? "count";
+  const totais = opcoes.chavesDoTotal ?? ["total"];
+  const esc = (k: string) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const reContagem = new RegExp(String.raw`[{,\s]` + esc(contagem) + String.raw`\s*:`, "g");
+  const reContagemNoTopo = new RegExp(String.raw`(?:^|[,{\s])` + esc(contagem) + String.raw`\s*:`);
+  const reTotal = new RegExp(String.raw`(?:^|[,{\s])(?:` + totais.map(esc).join("|") + String.raw`)\s*(?:[:,}]|$)`);
   const cod = soCodigo(src);
   // Onde começa cada registro de tool: `.tool(` seguido do nome.
   const registros: Array<{ pos: number; nome: string }> = [];
@@ -139,13 +149,13 @@ export function objetosSemTotal(arquivo: string, src: string, opcoes: OpcoesDaGu
     funcoes.push({ pos: m.index!, nome: (m[1] ?? m[2])! });
   }
   const achados: Achado[] = [];
-  for (const m of cod.matchAll(/[{,\s]count\s*:/g)) {
-    const p = m.index! + m[0].indexOf("count");
+  for (const m of cod.matchAll(reContagem)) {
+    const p = m.index! + m[0].indexOf(contagem);
     const [a, b] = objetoEm(cod, p);
     if (a < 0 || b >= cod.length) continue;
     const topo = nivelDeCima(cod, a, b);
-    if (!/(?:^|[,{\s])count\s*:/.test(topo)) continue; // `count:` de um objeto aninhado
-    if (/(?:^|[,{\s])total\s*[:,}]/.test(topo) || /(?:^|[,{\s])total\s*$/.test(topo)) continue;
+    if (!reContagemNoTopo.test(topo)) continue; // a contagem é de um objeto aninhado
+    if (reTotal.test(topo)) continue;
     // Espalhamento do paginador: `...pagina`, `...pag`, `...paginar(`, `...cabecalhoDePagina(` etc.
     if (espalhamento.test(topo)) continue;
     const reg = [...registros].reverse().find((r) => r.pos < p);

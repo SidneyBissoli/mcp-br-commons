@@ -117,6 +117,35 @@ describe("tamanho", () => {
   });
 });
 
+describe("nomes de parâmetro configuráveis (0.2.0 — o medical usa max_results e total_count)", () => {
+  it("limitesAnunciados e argsDoTeto com outro nome de limite e de paginador", () => {
+    const tools = [
+      { name: "en", inputSchema: { properties: { max_results: { maximum: 100, default: 25 }, offset: {} } } },
+      { name: "pt", inputSchema: { properties: { limite: { maximum: 50 } } } },
+    ];
+    const l = limitesAnunciados(tools, { limite: "max_results", paginadores: ["offset"] });
+    expect([...l.entries()]).toEqual([["en", { maximo: 100, padrao: 25, paginador: "offset" }]]);
+    expect(argsDoTeto({ tool: "en", args: { q: "x" } }, l.get("en")!, "max_results")).toEqual({ q: "x", max_results: 100 });
+  });
+
+  it("objetosSemTotal com outra chave de contagem e de total", () => {
+    const src = `export function registerX(server) {
+  server.tool(
+    "x_busca",
+    "d",
+    {},
+    async () => ({ returned: r.length, results: r }),
+  );
+}
+`;
+    const opcoes = { chaveDaContagem: "returned", chavesDoTotal: ["total_count", "total"] };
+    expect(objetosSemTotal("x.ts", src, opcoes)).toHaveLength(1);
+    expect(objetosSemTotal("x.ts", src.replace("returned: r.length,", "returned: r.length, total_count: n,"), opcoes)).toEqual([]);
+    // Com os padrões, `returned` não é a chave da contagem: nada a acusar.
+    expect(objetosSemTotal("x.ts", src)).toEqual([]);
+  });
+});
+
 describe("guarda estática de total", () => {
   const src = `export function registerX(server) {\n  server.tool(\n    "x_lista",\n    "d",\n    {},\n    async (params) => {\n      const s = "count: 1 // não conta";\n      return resultWithProvenance({ count: itens.length, itens, aviso: \`\${a ? "{" : "}"}\` }, prov);\n    },\n  );\n}\n`;
 

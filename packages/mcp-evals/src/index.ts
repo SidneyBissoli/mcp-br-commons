@@ -2,6 +2,7 @@ export {
   CapturingServer,
   buildCatalog,
   catalogAsAnthropicTools,
+  catalogFromToolList,
   shapeToJsonSchema,
   type AnthropicTool,
   type CapturedShape,
@@ -9,6 +10,8 @@ export {
   type CatalogGroup,
   type CatalogTool,
   type JsonSchema,
+  type ListedCatalogOptions,
+  type ListedTool,
   type ZodShape,
 } from "./catalog.js";
 export {

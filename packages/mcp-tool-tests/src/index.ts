@@ -10,7 +10,11 @@ export {
   citamToolInexistente,
   gravacoesOrfas,
   limiteSemPaginador,
+  problemasDeCobertura,
+  problemasDeGravacao,
   semCobertura,
+  type OpcoesDaGuardaDeGravacao,
+  type TabelaDeCobertura,
 } from "./cobertura.js";
 export {
   ESPALHAMENTO_DO_PAGINADOR,

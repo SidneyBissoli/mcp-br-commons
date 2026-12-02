@@ -3,6 +3,17 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 semver; em 0.x, superfície publicada que muda é minor.
 
+## [0.4.0] — 2026-12-02
+
+### Adicionado
+
+- `catalogFromToolList(tools, { areaByTool?, defaultArea? })`: catálogo a partir de tools já em JSON
+  Schema — o `tools/list` de qualquer servidor, ou a lista que o servidor registra. O `buildCatalog`
+  só lê zod; o sih-br-mcp declara o input em JSON Schema escrito à mão e montou o catálogo à mão em
+  02/12/2026, contornando a lacuna no servidor em vez de fechá-la aqui. Com `areaByTool`, a partição
+  das áreas é exigida na construção (tool sem área e área de tool inexistente lançam com a lista), e
+  o servidor dispensa o teste próprio de partição.
+
 ## [0.3.0] — 2026-12-02
 
 ### Adicionado

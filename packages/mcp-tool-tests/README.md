@@ -24,7 +24,9 @@ exceptions and server factory.
 | `CasoDeTool`, `algum`, `todos`, `contem` | the case type and `node:assert` helpers (usable outside vitest) |
 | `gravarFetch`, `reproduzirFetch`, `lerGravacao`, `escreverGravacao` | record/replay by swapping `globalThis.fetch`; replay matches method + URL + body, fails on an unrecorded request and reports recorded trips left unused; `.json.gz` above 64 KB |
 | `@sbissoli/mcp-tool-tests/cliente` → `criarClienteDeTeste` | calls a tool as a real client would (`tools/list` first, JSON on the wire) from a server factory; also lists names, `limite`s and input schemas |
-| `semCobertura`, `citamToolInexistente`, `casosSemGravacao`, `gravacoesOrfas`, `limiteSemPaginador` | pure functions for the coverage guard |
+| `problemasDeCobertura`, `TabelaDeCobertura` | the whole coverage guard in one call: for each table (cases, tool-selection queries, answer questions…), advertised tools with no item, cited tools that do not exist and repeated ids — one message per problem, empty = covered |
+| `problemasDeGravacao` | layer 3: every case has a recording of the SAME call, no orphan recording, no case recorded twice (`.json` and `.json.gz`) |
+| `semCobertura`, `citamToolInexistente`, `casosSemGravacao`, `gravacoesOrfas`, `limiteSemPaginador` | the building blocks of the two above, and the ceiling-without-pager check |
 | `LIMITE_RESPOSTA_CARACTERES`, `CasoAmplo`, `limitesAnunciados`, `argsDoTeto` | size gate (80k characters — what Claude Code passes through) and ceiling gate |
 | `objetosSemTotal`, `soCodigo` | static guard: an object with `count` and no `total` inside the handler of a tool that advertises `limite` |
 | `guardaDeModo`, `MARCADOR_DE_MODO` | every parameter whose description says it depends on the mode has a rule (or a listed exception) |
@@ -36,6 +38,8 @@ exceptions and server factory.
 | `caso` | test case (one per tool, content-checked) |
 | `gravação` / `reprodução` | recording / replay |
 | `cobertura` | coverage |
+| `problemas` | problems |
+| `tabela` | table |
 | `limite` / `pagina` | page size / page number parameters |
 | `teto` | ceiling (the maximum `limite` a tool advertises) |
 | `modo` | mode (a parameter like `tipo`, `modo`, `estatisticas`) |

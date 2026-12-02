@@ -1,0 +1,45 @@
+# @sbissoli/mcp-tool-tests
+
+The per-tool test layers of the portfolio's MCP servers, as a library: a case table with
+**content-checked** assertions, **record and replay of the data sources through `fetch`**, an MCP
+**test client**, a **coverage guard** derived from `tools/list`, the **response-size and `limite`-ceiling
+gates**, and two **static guards** (every paginated response carries `total`; every mode-dependent
+parameter warns when it is ignored).
+
+*Em português: [LEIA-ME.md](./LEIA-ME.md).* Names in the API are in Portuguese; the glossary is at the end.
+
+## Why
+
+Until late 2026 the deploy smoke of these servers called a handful of tools, and defects that raise no
+error ("a convincing but wrong answer") were found by hand. The four-layer plan (2026-11-29) put every
+tool through: (1) a coverage guard, (2) a live run with content checks, (3) a replay of the recorded
+sources inside `npm test`, (4) evals. It was built first in one server, completed in another, and then
+copied — and copies drift. This package is the shared core; each server keeps its own cases, checks,
+exceptions and server factory.
+
+## What is here
+
+| Module | What |
+|---|---|
+| `CasoDeTool`, `algum`, `todos`, `contem` | the case type and `node:assert` helpers (usable outside vitest) |
+| `gravarFetch`, `reproduzirFetch`, `lerGravacao`, `escreverGravacao` | record/replay by swapping `globalThis.fetch`; replay matches method + URL + body, fails on an unrecorded request and reports recorded trips left unused; `.json.gz` above 64 KB |
+| `@sbissoli/mcp-tool-tests/cliente` → `criarClienteDeTeste` | calls a tool as a real client would (`tools/list` first, JSON on the wire) from a server factory; also lists names, `limite`s and input schemas |
+| `semCobertura`, `citamToolInexistente`, `casosSemGravacao`, `gravacoesOrfas`, `limiteSemPaginador` | pure functions for the coverage guard |
+| `LIMITE_RESPOSTA_CARACTERES`, `CasoAmplo`, `limitesAnunciados`, `argsDoTeto` | size gate (80k characters — what Claude Code passes through) and ceiling gate |
+| `objetosSemTotal`, `soCodigo` | static guard: an object with `count` and no `total` inside the handler of a tool that advertises `limite` |
+| `guardaDeModo`, `MARCADOR_DE_MODO` | every parameter whose description says it depends on the mode has a rule (or a listed exception) |
+
+## Glossary
+
+| Name | Meaning |
+|---|---|
+| `caso` | test case (one per tool, content-checked) |
+| `gravação` / `reprodução` | recording / replay |
+| `cobertura` | coverage |
+| `limite` / `pagina` | page size / page number parameters |
+| `teto` | ceiling (the maximum `limite` a tool advertises) |
+| `modo` | mode (a parameter like `tipo`, `modo`, `estatisticas`) |
+
+## License
+
+MIT

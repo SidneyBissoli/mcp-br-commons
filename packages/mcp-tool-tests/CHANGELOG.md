@@ -1,0 +1,18 @@
+# Changelog — @sbissoli/mcp-tool-tests
+
+Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem semver; em 0.x,
+superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte — cada servidor faz
+bump explícito).
+
+## [0.1.0] — 2026-12-02
+
+### Adicionado
+
+- Primeira versão: o núcleo da arquitetura de quatro camadas de teste por ferramenta (ordem do dono de
+  29/11/2026), extraído da versão completa do `senado-br-mcp-cloudflare` (`tests/support/` e as guardas
+  de 30/11 a 01/12/2026). Desenho aprovado pelo dono em 01/12/2026: o núcleo num pacote novo; a
+  avaliação de respostas vai para o `@sbissoli/mcp-evals` e a camada ao vivo para o
+  `@sbissoli/mcp-live-source`.
+- Tabela de casos (`CasoDeTool`, `algum`, `todos`, `contem`), gravação e reprodução pelo `fetch`,
+  cliente de teste (`./cliente`), funções da guarda de cobertura, portões de tamanho e de teto, guarda
+  estática de `total` (com o espalhamento do paginador configurável) e guarda de parâmetro de modo.

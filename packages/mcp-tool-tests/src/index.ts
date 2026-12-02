@@ -1,0 +1,41 @@
+/**
+ * @sbissoli/mcp-tool-tests — as camadas de teste por ferramenta dos servidores MCP do portfólio.
+ *
+ * O cliente MCP de teste fica em `@sbissoli/mcp-tool-tests/cliente` (depende do SDK); o resto não.
+ */
+
+export { algum, contem, todos, type CasoDeTool, type Json } from "./casos.js";
+export {
+  casosSemGravacao,
+  citamToolInexistente,
+  gravacoesOrfas,
+  limiteSemPaginador,
+  semCobertura,
+} from "./cobertura.js";
+export {
+  ESPALHAMENTO_DO_PAGINADOR,
+  FUNCAO_DE_REGISTRO,
+  REGISTRO_DE_TOOL,
+  objetosSemTotal,
+  soCodigo,
+  type Achado,
+  type OpcoesDaGuardaDeTotal,
+} from "./estatico.js";
+export {
+  LIMITE_SEM_COMPRESSAO,
+  escreverGravacao,
+  gravarFetch,
+  lerGravacao,
+  reproduzirFetch,
+  type Gravacao,
+  type Interacao,
+} from "./gravacao.js";
+export { MARCADOR_DE_MODO, guardaDeModo, type ResultadoDaGuardaDeModo } from "./modo.js";
+export {
+  LIMITE_RESPOSTA_CARACTERES,
+  PAGINADORES,
+  argsDoTeto,
+  limitesAnunciados,
+  type CasoAmplo,
+  type LimiteDaTool,
+} from "./tamanho.js";

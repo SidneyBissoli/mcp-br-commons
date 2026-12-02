@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 em 0.x, superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte —
 cada servidor faz bump explícito).
 
+## [0.1.1] — 2026-12-02
+
+### Interno
+
+- Sem mudança de código. Primeira versão publicada pelo trusted publishing (OIDC do GitHub
+  Actions), que o npm só dá por válido depois de uma publicação; a 0.1.0 saiu por token.
+
 ## [0.1.0] — 2026-12-01
 
 ### Adicionado

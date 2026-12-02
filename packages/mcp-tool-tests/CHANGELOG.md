@@ -4,6 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte — cada servidor faz
 bump explícito).
 
+## [0.3.0] — 2026-12-02
+
+### Adicionado
+
+- `problemasDeCobertura(tools, tabelas, { minimoDeTools })` e o tipo `TabelaDeCobertura`: a guarda de
+  cobertura inteira numa chamada, com uma mensagem por problema. Até aqui cada servidor (senado,
+  ibge, sih) montava o mesmo teste com as funções soltas, e as cópias já divergiam.
+- `problemasDeGravacao({ casos, pasta, comandoDeGravar })`: gravação da mesma chamada, órfãs e caso
+  gravado em `.json` E `.json.gz` — esta última só o senado conferia; o ibge, copiado dele, não.
+
 ## [0.2.1] — 2026-12-02
 
 ### Interno

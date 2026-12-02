@@ -10,6 +10,7 @@ import {
   CapturingServer,
   buildCatalog,
   catalogAsAnthropicTools,
+  catalogFromToolList,
   shapeToJsonSchema,
   type CatalogGroup,
 } from "../src/catalog.js";
@@ -126,5 +127,45 @@ describe("catalogAsAnthropicTools", () => {
     expect(first.name).toBe("srv_buscar");
     expect(first.input_schema.type).toBe("object");
     expect(first.input_schema.required).toEqual(["termo"]);
+  });
+});
+
+describe("catalogFromToolList — tools já em JSON Schema", () => {
+  const LISTADAS = [
+    {
+      name: "srv_contar",
+      description: "Conta registros por ano e lugar.",
+      inputSchema: { type: "object", properties: { ano: { type: "integer" }, uf: { type: "string" } }, required: ["ano"] },
+    },
+    { name: "srv_listar", description: "Lista as tabelas de referência." },
+  ];
+
+  it("normaliza o input ao contrato do harness e indexa nomes e áreas", () => {
+    const c = catalogFromToolList(LISTADAS, { areaByTool: { srv_contar: "dados", srv_listar: "ref" } });
+    expect(c.tools[0]!.inputSchema).toEqual({
+      type: "object",
+      properties: { ano: { type: "integer" }, uf: { type: "string" } },
+      required: ["ano"],
+      additionalProperties: false,
+    });
+    expect(c.tools[1]!.inputSchema).toEqual({ type: "object", properties: {}, required: [], additionalProperties: false });
+    expect([...c.toolNames]).toEqual(["srv_contar", "srv_listar"]);
+    expect(c.areaByName.get("srv_listar")).toBe("ref");
+    expect(catalogAsAnthropicTools(c)[0]!.input_schema.required).toEqual(["ano"]);
+  });
+
+  it("sem areaByTool, todas na área padrão", () => {
+    expect(catalogFromToolList(LISTADAS).tools.map((t) => t.area)).toEqual(["all", "all"]);
+    expect(catalogFromToolList(LISTADAS, { defaultArea: "sih" }).tools[0]!.area).toBe("sih");
+  });
+
+  it("partição incompleta lança, dizendo o que falta e o que sobra", () => {
+    expect(() => catalogFromToolList(LISTADAS, { areaByTool: { srv_contar: "dados", srv_velha: "x" } })).toThrow(
+      /sem área em areaByTool: srv_listar; áreas de tools que não existem: srv_velha/,
+    );
+  });
+
+  it("descrição ausente vira texto vazio (o validador de fixtures reprova depois, não aqui)", () => {
+    expect(catalogFromToolList([{ name: "srv_x" }]).tools[0]!.description).toBe("");
   });
 });

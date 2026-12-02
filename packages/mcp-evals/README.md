@@ -54,6 +54,19 @@ const GROUPS: CatalogGroup[] = [
 export const CATALOG = buildCatalog(GROUPS);
 ```
 
+A server whose input schemas are plain JSON Schema (not zod) — or any server, from its
+`tools/list` — uses `catalogFromToolList` instead. With `areaByTool`, the area partition is
+enforced at construction: a tool without an area, or an area for a tool that does not exist,
+throws with the list.
+
+```ts
+import { catalogFromToolList } from "@sbissoli/mcp-evals";
+import { tools } from "../src/tools.js"; // [{ name, description, inputSchema }]
+
+export const AREA_BY_TOOL = { foo_count: "data", foo_list: "reference" };
+export const CATALOG = catalogFromToolList(tools, { areaByTool: AREA_BY_TOOL });
+```
+
 `tests/evals/fixtures.test.ts` — the offline regression signal:
 
 ```ts

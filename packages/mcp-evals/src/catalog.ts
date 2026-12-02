@@ -134,6 +134,65 @@ export function buildCatalog(groups: CatalogGroup[]): Catalog {
   };
 }
 
+// ---------------------------------------------------------------------------
+// Catálogo de tools que já estão em JSON Schema.
+//
+// `buildCatalog` só sabe ler zod. Há servidor que declara o input em JSON Schema escrito à
+// mão (o sih-br-mcp, decisão 39 dele) — e o `tools/list` de QUALQUER servidor também vem em
+// JSON Schema. Sem esta entrada, cada um montava o catálogo à mão (o sih fez isso em
+// 02/12/2026, e foi o motivo de ela existir).
+// ---------------------------------------------------------------------------
+
+/** Uma tool como o `tools/list` a anuncia, ou como o servidor a declara em JSON Schema. */
+export interface ListedTool {
+  name: string;
+  description?: string | undefined;
+  inputSchema?: { properties?: Record<string, unknown> | undefined; required?: readonly string[] | undefined } | undefined;
+}
+
+export interface ListedCatalogOptions {
+  /**
+   * Área de cada tool. Com ele, a partição é exigida na construção: tool sem área e área de
+   * tool que não existe LANÇAM, com a lista — o servidor não precisa de teste próprio para isso.
+   */
+  areaByTool?: Readonly<Record<string, string>> | undefined;
+  /** Área de todas as tools quando não há `areaByTool`. Padrão: `"all"`. */
+  defaultArea?: string | undefined;
+}
+
+/** Catálogo a partir de tools em JSON Schema (o `tools/list` ou a lista que o servidor registra). */
+export function catalogFromToolList(listed: readonly ListedTool[], options: ListedCatalogOptions = {}): Catalog {
+  const { areaByTool } = options;
+  if (areaByTool) {
+    const names = new Set(listed.map((t) => t.name));
+    const semArea = listed.map((t) => t.name).filter((n) => !(n in areaByTool));
+    const sobra = Object.keys(areaByTool).filter((n) => !names.has(n));
+    if (semArea.length || sobra.length) {
+      const partes = [
+        semArea.length ? `tools sem área em areaByTool: ${semArea.join(", ")}` : "",
+        sobra.length ? `áreas de tools que não existem: ${sobra.join(", ")}` : "",
+      ].filter(Boolean);
+      throw new Error(`catalogFromToolList: partição de áreas incompleta — ${partes.join("; ")}`);
+    }
+  }
+  const tools: CatalogTool[] = listed.map((t) => ({
+    name: t.name,
+    description: t.description ?? "",
+    area: areaByTool ? (areaByTool[t.name] as string) : (options.defaultArea ?? "all"),
+    inputSchema: {
+      type: "object",
+      properties: t.inputSchema?.properties ?? {},
+      required: [...(t.inputSchema?.required ?? [])],
+      additionalProperties: false,
+    },
+  }));
+  return {
+    tools,
+    toolNames: new Set(tools.map((t) => t.name)),
+    areaByName: new Map(tools.map((t) => [t.name, t.area])),
+  };
+}
+
 /** Definição de tool no formato do array `tools` da Anthropic Messages API. */
 export interface AnthropicTool {
   name: string;

@@ -1,0 +1,45 @@
+{
+  "name": "@sbissoli/mcp-catalog",
+  "version": "0.1.0",
+  "description": "Renovação do catálogo que um servidor MCP guarda no D1 da Cloudflare, pelo próprio Worker num cron: guarda de tamanho (resposta truncada da fonte nunca substitui um catálogo bom) e troca numa transação só",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SidneyBissoli/mcp-br-commons.git",
+    "directory": "packages/mcp-catalog"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.2"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "catalog",
+    "cloudflare-workers",
+    "d1",
+    "cron"
+  ],
+  "author": "Sidney da Silva Pereira Bissoli",
+  "license": "MIT"
+}

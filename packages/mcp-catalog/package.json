@@ -1,6 +1,6 @@
 {
   "name": "@sbissoli/mcp-catalog",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Renovação do catálogo que um servidor MCP guarda no D1 da Cloudflare, pelo próprio Worker num cron: guarda de tamanho (resposta truncada da fonte nunca substitui um catálogo bom) e troca numa transação só",
   "repository": {
     "type": "git",

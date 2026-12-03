@@ -69,7 +69,18 @@ Transversais:
    o padrão: preset de fonte + `provenance.result()` + `withUsage` + anotações.
 6. Testes: substituir `tests/server.test.ts` pelos testes das tools reais
    (convenção do portfólio: exportar parsers/helpers puros e testá-los direto).
-7. `npm install && npm run typecheck && npm test && npm run dev`.
+7. `npm install && npm run typecheck && npm test && npm run dev`. O `overrides`
+   do `package.json` vem junto e vale porque a cópia é a raiz do projeto: `ws` ≥ 8.23.0 porque o
+   `miniflare` do wrangler 4.166 traz o 8.21.0, vulnerável ao
+   GHSA-37g9-w4hg-h9qr (só no `wrangler dev` e nos testes, não no Worker
+   publicado). O `npm audit` sugere voltar ao wrangler 3; o conserto é este.
+   **Quando sair:** no dia em que `npm ls ws` sem o override já der ≥ 8.23.0.
+   Dentro deste monorepo ele NÃO vale: o npm não aplica `overrides` às
+   dependências de um workspace (medido em 02/12/2026 com o npm 11.13, na raiz,
+   plano e aninhado `wrangler > miniflare > ws`: o `npm ls` acusa `invalid`, e
+   uma nova resolução chega a largar o pacote). O `npm audit` do commons segue
+   acusando o `ws` do modelo; é só a ferramenta de dev, e sai quando o wrangler
+   trouxer o 8.23.
 8. Smoke manual: `npx @modelcontextprotocol/inspector` apontando para
    `http://localhost:8787/mcp`; conferir `/`, `/health`, `/status`, `/metrics`.
 9. `npm run deploy`. Nenhum recurso precisa ser criado à mão: a migration do

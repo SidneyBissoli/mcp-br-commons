@@ -1,7 +1,9 @@
 /**
  * @sbissoli/mcp-tool-tests — as camadas de teste por ferramenta dos servidores MCP do portfólio.
  *
- * O cliente MCP de teste fica em `@sbissoli/mcp-tool-tests/cliente` (depende do SDK); o resto não.
+ * O cliente MCP de teste fica em `@sbissoli/mcp-tool-tests/cliente` (depende do SDK) e os laços das
+ * camadas 2 e 3 e dos portões de tamanho em `@sbissoli/mcp-tool-tests/vitest` (dependem do vitest); o
+ * resto não.
  */
 
 export { algum, contem, todos, type CasoDeTool, type Json } from "./casos.js";
@@ -25,6 +27,7 @@ export {
   type Achado,
   type OpcoesDaGuardaDeTotal,
 } from "./estatico.js";
+export { gravarCasos, type ChamadorDeTool, type OpcoesDoGravador, type ResultadoDoGravador } from "./gravador.js";
 export {
   LIMITE_SEM_COMPRESSAO,
   escreverGravacao,

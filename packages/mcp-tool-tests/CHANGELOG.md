@@ -4,6 +4,24 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte — cada servidor faz
 bump explícito).
 
+## [0.5.0] — 2026-12-03
+
+### Adicionado
+
+- **A cola das camadas**, que era copiada de servidor em servidor (dívida declarada em 03/12/2026:
+  no ilo, o gravador veio do ibge, e a reprodução, a camada ao vivo e os portões repetiam a mesma
+  forma nos cinco servidores com camadas, a menos de uma tabela):
+  - `gravarCasos({ casos, cliente, pasta, filtros })` no entrypoint principal (sem vitest): grava
+    só o caso cujo check passa ao vivo, fecha o cliente, devolve `{ escritos, falhos }`.
+  - Subcaminho **`./vitest`** (vitest como peer opcional): `suiteDeReproducao` (camada 3 — gravação
+    da mesma chamada, portão de tamanho, `campoDoTotal` por tool com a guarda de que o mapa cobre
+    toda tool com limite, `conferir`/`antes`/`depois` para o que é de cada servidor),
+    `suiteAoVivoDosCasos` (camada 2) e `suiteDeTamanho` (portões de tamanho e de teto). O `aoVivo`
+    chega por parâmetro: o pacote não passa a depender do `@sbissoli/mcp-live-source`.
+- Provado no ilo-mcp-server contra o build local: a reprodução com a suíte nova dá os mesmos 12
+  verdes; URL gravada adulterada e mapa de total incompleto reprovam; `gravarCasos` gravou contra a
+  OIT real e o processo terminou sozinho.
+
 ## [0.4.0] — 2026-12-02
 
 ### Adicionado

@@ -235,4 +235,36 @@ describe("cliente de teste", () => {
       await c.fechar();
     }
   });
+
+  it("nomesDosParametros: o cliente lê o teto de quem chama o parâmetro de limit/offset", async () => {
+    const servidorEn = () => {
+      const s = new McpServer({ name: "en", version: "0.0.0" });
+      s.registerTool(
+        "get_data",
+        {
+          description: "dados",
+          inputSchema: fromJsonSchema({
+            type: "object",
+            properties: { limit: { type: "integer", maximum: 75, default: 50 }, offset: { type: "integer" } },
+          }),
+        },
+        async () => ({ content: [{ type: "text", text: "ok" }] }),
+      );
+      return s;
+    };
+    const semNomes = criarClienteDeTeste({ criarServidor: servidorEn });
+    const comNomes = criarClienteDeTeste({
+      criarServidor: servidorEn,
+      nomesDosParametros: { limite: "limit", paginadores: ["offset"] },
+    });
+    try {
+      expect((await semNomes.limitesDasTools()).size).toBe(0);
+      expect([...(await comNomes.limitesDasTools()).entries()]).toEqual([
+        ["get_data", { maximo: 75, padrao: 50, paginador: "offset" }],
+      ]);
+    } finally {
+      await semNomes.fechar();
+      await comNomes.fechar();
+    }
+  });
 });

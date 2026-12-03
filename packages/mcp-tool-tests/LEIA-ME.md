@@ -23,7 +23,7 @@ servidor guarda os próprios casos, verificações, exceções e o jeito de cria
 |---|---|
 | `CasoDeTool`, `algum`, `todos`, `contem` | o tipo do caso e ajudantes de `node:assert` (servem fora do vitest) |
 | `gravarFetch`, `reproduzirFetch`, `lerGravacao`, `escreverGravacao` | gravação e reprodução trocando o `globalThis.fetch`; a reprodução casa método + URL + corpo, falha em pedido sem gravação e acusa ida gravada que sobrou; `.json.gz` acima de 64 KB |
-| `@sbissoli/mcp-tool-tests/cliente` → `criarClienteDeTeste` | chama uma ferramenta como um cliente de verdade (`tools/list` antes, JSON no fio) a partir da fábrica do servidor; lista nomes, `limite`s e esquemas de entrada |
+| `@sbissoli/mcp-tool-tests/cliente` → `criarClienteDeTeste` | chama uma ferramenta como um cliente de verdade (`tools/list` antes, JSON no fio) a partir da fábrica do servidor; lista nomes, `limite`s e esquemas de entrada (`nomesDosParametros` para servidor cujo parâmetro de página tem outro nome, ex.: `limit`/`offset`) |
 | `problemasDeCobertura`, `TabelaDeCobertura` | a guarda de cobertura inteira numa chamada: para cada tabela (casos, consultas de escolha, perguntas de resposta…), tool anunciada sem item, tool citada que não existe e id repetido — uma mensagem por problema, vazio = coberto |
 | `problemasDeGravacao` | camada 3: todo caso tem gravação da MESMA chamada, nenhuma gravação órfã, nenhum caso gravado duas vezes (`.json` e `.json.gz`) |
 | `semCobertura`, `citamToolInexistente`, `casosSemGravacao`, `gravacoesOrfas`, `limiteSemPaginador` | as peças das duas acima, e a checagem de teto sem paginador |

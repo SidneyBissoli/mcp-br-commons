@@ -100,6 +100,11 @@ in English (medical, ilo, uis), `locale: "en"` switches the three at once —
 `contractSchemas("en")` returns the same four schemas with English descriptions, and
 `titles`/`notFound`/`onError` still override the language default when passed.
 
+The language a query must be in to match is a separate thing: the `search` description says
+"Portuguese or English" unless `queryLanguages` says otherwise. A server whose catalogue only
+matches English (ilo, uis) passes `queryLanguages: "English"` — otherwise the model is told a
+Portuguese query works and gets an empty list with no reason.
+
 ### Servers that register JSON Schema by hand
 
 The factory registers the zod schemas on the `McpServer`. A server whose definitions are

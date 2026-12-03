@@ -103,6 +103,11 @@ os três de uma vez — `contractSchemas("en")` devolve os mesmos quatro schemas
 com as descrições em inglês, e `titles`/`notFound`/`onError` continuam
 sobrepondo o padrão do idioma quando passados.
 
+Em que língua a consulta precisa estar para casar é outra coisa: a description do
+`search` diz "Portuguese or English" salvo se `queryLanguages` disser outra. Servidor
+cujo acervo só casa inglês (ilo, uis) passa `queryLanguages: "English"` — senão o
+modelo ouve que a consulta em português funciona e recebe lista vazia sem motivo.
+
 ### Servidores que registram JSON Schema à mão
 
 A fábrica registra os schemas zod no `McpServer`. Um servidor cujas

@@ -5,6 +5,16 @@ semver; em 0.x, superfície publicada que muda é minor (caret `^0.x` não cobre
 seguinte — cada servidor faz bump explícito). As versões anteriores a 0.7.0 estão no
 histórico do git (`git log -- packages/mcp-search`).
 
+## [0.10.0] — 2026-12-02
+
+### Adicionado
+
+- **`queryLanguages`** em `registerDeepResearchTools`: a língua em que a consulta
+  acha alguma coisa, na description do `search`. O texto fixo prometia "Portuguese
+  or English" a todo servidor; no ilo, cujo catálogo só casa inglês, `search
+  "desemprego"` devolvia lista vazia (sonda de 02/12/2026). Sem a opção, a
+  description é a de sempre — os servidores que não a passam não mudam de superfície.
+
 ## [0.9.1] — 2026-10-08
 
 Só documentação e licença: código e API NÃO mudam.

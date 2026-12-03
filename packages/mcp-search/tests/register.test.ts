@@ -361,6 +361,18 @@ describe("registerDeepResearchTools — locale", () => {
     await client.close();
   });
 
+  it("queryLanguages diz em que língua a consulta acha algo; sem a opção, o texto de sempre", async () => {
+    const padrao = await conectar(opcoes());
+    const d0 = (await padrao.listTools()).tools.find((t) => t.name === "search")!.description;
+    expect(d0).toContain("keywords, Portuguese or English; accents");
+    await padrao.close();
+    const so = await conectar(opcoes({ queryLanguages: "English" }));
+    const d1 = (await so.listTools()).tools.find((t) => t.name === "search")!.description;
+    expect(d1).toContain("keywords, English; accents");
+    expect(d1).not.toContain("Portuguese");
+    await so.close();
+  });
+
   it('locale "en" troca títulos, describe() dos quatro schemas e mensagens padrão; a description do modelo não muda', async () => {
     const client = await conectar(
       opcoes({

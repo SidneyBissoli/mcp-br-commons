@@ -101,6 +101,13 @@ export interface DeepResearchToolsOptions {
   corpus: string;
   /** Como o modelo deve chamar as tools de dados: "the `ibge_*` tools". */
   richTools: string;
+  /**
+   * Em que língua a consulta acha alguma coisa, para a description: "English",
+   * "Portuguese or English" (padrão). Existe porque o padrão prometia português a
+   * servidores cujo acervo é só em inglês: no ilo, `search "desemprego"` devolvia
+   * lista vazia (sonda de 02/12/2026) e o modelo não tinha como saber por quê.
+   */
+  queryLanguages?: string;
   /** Teto de resultados do `search` (padrão 10); o excedente é cortado aqui. */
   limit?: number;
   /** Idioma dos textos que o cliente vê — títulos, `.describe()`, mensagens padrão (padrão pt-BR). */
@@ -193,7 +200,7 @@ function searchDescription(opts: DeepResearchToolsOptions, limit: number): strin
     "This tool exists for the OpenAI Deep Research contract: ChatGPT deep research, company knowledge and research workflows over the Responses API require exactly the tools `search` and `fetch`. Pass one of the returned ids to `fetch` to read the document.",
     `For direct questions and for data (values, series, rankings) prefer ${opts.richTools}, which return the actual data with provenance — this is a catalog index, not a data query.`,
     "",
-    "Query: natural language or keywords, Portuguese or English; accents and case are ignored.",
+    `Query: natural language or keywords, ${opts.queryLanguages ?? "Portuguese or English"}; accents and case are ignored.`,
     "",
     "Behavior: read-only and idempotent — the catalog comes from the public source and is cached in memory.",
   ].join("\n");

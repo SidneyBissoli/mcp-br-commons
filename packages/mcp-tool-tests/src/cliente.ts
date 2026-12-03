@@ -10,7 +10,7 @@
 
 import type { Client } from "@modelcontextprotocol/client";
 import { chamarComoCliente, conectarComoCliente } from "@sbissoli/mcp-surface/cliente";
-import { limitesAnunciados, type LimiteDaTool } from "./tamanho.js";
+import { limitesAnunciados, type LimiteDaTool, type NomesDosParametros } from "./tamanho.js";
 
 export interface ResultadoDaTool {
   isError: boolean;
@@ -40,6 +40,12 @@ export interface OpcoesDoCliente {
    * `@sbissoli/mcp-live-source` ler queda da fonte como aviso, não como defeito.
    */
   erroDaTool?: (erro: unknown) => unknown;
+  /**
+   * Os nomes do tamanho da página e do paginador neste servidor, para `limitesDasTools` (padrão: os do
+   * senado, `limite`/`pagina`). Sem isto, um servidor que chama o parâmetro de `limit` (ilo, uis) ou
+   * `max_results` (medical) lia um mapa vazio — e o portão de teto passava sem conferir nada.
+   */
+  nomesDosParametros?: NomesDosParametros;
 }
 
 export interface ClienteDeTeste {
@@ -80,7 +86,7 @@ export function criarClienteDeTeste(opcoes: OpcoesDoCliente): ClienteDeTeste {
     },
     async limitesDasTools() {
       const { tools } = await (await conectar()).listTools();
-      return limitesAnunciados(tools);
+      return limitesAnunciados(tools, opcoes.nomesDosParametros);
     },
     async esquemasDasTools() {
       const { tools } = await (await conectar()).listTools();

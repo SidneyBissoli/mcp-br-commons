@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte — cada servidor faz
 bump explícito).
 
+## [0.4.0] — 2026-12-02
+
+### Adicionado
+
+- `criarClienteDeTeste({ nomesDosParametros })`: os nomes do tamanho da página e do paginador, que
+  `limitesDasTools` repassa ao `limitesAnunciados`. Até aqui o cliente lia só `limite`/`pagina`: no
+  ilo (`limit`/`offset`) devolvia um mapa vazio, e o portão de teto passaria sem conferir nada. O
+  medical (`max_results`) contornava lendo o próprio registro. Sem a opção, nada muda.
+
 ## [0.3.0] — 2026-12-02
 
 ### Adicionado

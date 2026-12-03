@@ -23,7 +23,7 @@ exceptions and server factory.
 |---|---|
 | `CasoDeTool`, `algum`, `todos`, `contem` | the case type and `node:assert` helpers (usable outside vitest) |
 | `gravarFetch`, `reproduzirFetch`, `lerGravacao`, `escreverGravacao` | record/replay by swapping `globalThis.fetch`; replay matches method + URL + body, fails on an unrecorded request and reports recorded trips left unused; `.json.gz` above 64 KB |
-| `@sbissoli/mcp-tool-tests/cliente` → `criarClienteDeTeste` | calls a tool as a real client would (`tools/list` first, JSON on the wire) from a server factory; also lists names, `limite`s and input schemas |
+| `@sbissoli/mcp-tool-tests/cliente` → `criarClienteDeTeste` | calls a tool as a real client would (`tools/list` first, JSON on the wire) from a server factory; also lists names, `limite`s and input schemas (`nomesDosParametros` for a server whose page parameter has another name, e.g. `limit`/`offset`) |
 | `problemasDeCobertura`, `TabelaDeCobertura` | the whole coverage guard in one call: for each table (cases, tool-selection queries, answer questions…), advertised tools with no item, cited tools that do not exist and repeated ids — one message per problem, empty = covered |
 | `problemasDeGravacao` | layer 3: every case has a recording of the SAME call, no orphan recording, no case recorded twice (`.json` and `.json.gz`) |
 | `semCobertura`, `citamToolInexistente`, `casosSemGravacao`, `gravacoesOrfas`, `limiteSemPaginador` | the building blocks of the two above, and the ceiling-without-pager check |

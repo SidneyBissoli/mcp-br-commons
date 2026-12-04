@@ -149,17 +149,18 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
-    if (!["POST", "GET", "DELETE"].includes(request.method)) {
-      return text("Method Not Allowed", 405, { Allow: "GET, POST, DELETE, OPTIONS", ...cors });
-    }
-    // DELETE encerra sessão, e não há sessão do lado do servidor: o container é
-    // stateless. Os seis irmãos respondem 405 pelo handler do SDK; aqui o
-    // container respondia 200 (conferido em 16/09/2026) — uniformizado na borda,
-    // sem encaminhar. A especificação permite 405 a servidor que não encerra
-    // sessões; o id emitido no initialize é só telemetria.
-    if (request.method === "DELETE") {
+    // Só POST chega ao contêiner. O contêiner não tem sessão, e por isso:
+    // - GET abriria o canal de eventos do servidor, que sem sessão nunca carrega mensagem.
+    //   O SDK Python o abre mesmo assim e manda `: ping` a cada 15 s para sempre: um
+    //   navegador aberto em /mcp mantinha o contêiner acordado (geosgb, 04/12/2026).
+    // - DELETE encerra sessão, e não há sessão a encerrar (o contêiner do sih respondia
+    //   200, conferido em 16/09/2026).
+    // Os dois recebem 405 aqui, sem acordar o contêiner, como os irmãos em Worker
+    // respondem. A especificação permite 405 ao servidor que não oferece o canal nem
+    // encerra sessões; o id emitido no initialize é só telemetria.
+    if (request.method !== "POST") {
       return json({ jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed." }, id: null }, 405, {
-        Allow: "GET, POST, OPTIONS",
+        Allow: "POST, OPTIONS",
         ...cors,
       });
     }

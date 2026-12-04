@@ -17,3 +17,15 @@ export class DurableObject<E = unknown> {
     readonly env: E,
   ) {}
 }
+
+/**
+ * Base do `@cloudflare/containers` (`dist/lib/container.js` importa `DurableObject` e
+ * `WorkerEntrypoint`). Sem ela, importar o entrypoint falha antes do primeiro teste
+ * (tests/index.test.ts, que exercita o roteamento de métodos do /mcp).
+ */
+export class WorkerEntrypoint<E = unknown> {
+  constructor(
+    readonly ctx: unknown,
+    readonly env: E,
+  ) {}
+}

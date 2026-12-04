@@ -1,5 +1,8 @@
 # @sbissoli/mcp-tool-tests
 
+🇺🇸 [Read in English](https://github.com/SidneyBissoli/mcp-br-commons/blob/main/packages/mcp-tool-tests/README.md)
+
+
 As camadas de teste por ferramenta dos servidores MCP do portfólio, como biblioteca: tabela de casos com
 **conteúdo conferido**, **gravação e reprodução das fontes pelo `fetch`**, **cliente MCP de teste**,
 **guarda de cobertura** derivada do `tools/list`, **portões de tamanho de resposta e de teto do `limite`**
@@ -10,11 +13,8 @@ avisa quando é ignorado).
 
 ## Por quê
 
-Até o fim de 2026 o teste pós-deploy destes servidores chamava um punhado de ferramentas, e os defeitos
-que não levantam erro ("resposta convincente porém incorreta") eram achados à mão. O plano de quatro
-camadas (29/11/2026) passou toda ferramenta por: (1) guarda de cobertura, (2) rodada ao vivo com conteúdo
-conferido, (3) reprodução das fontes gravadas dentro do `npm test`, (4) avaliações. Nasceu num servidor,
-ficou completo em outro e depois foi copiado — e cópias divergem. Este pacote é o núcleo comum; cada
+Um teste pós-deploy que chama um punhado de ferramentas deixa os defeitos que não levantam erro ("resposta convincente porém incorreta") para serem achados à mão. As quatro camadas passam toda ferramenta por: (1) guarda de cobertura, (2) rodada ao vivo com conteúdo
+conferido, (3) reprodução das fontes gravadas dentro do `npm test`, (4) avaliações. Copiada de servidor em servidor, essa maquinaria diverge. Este pacote é o núcleo comum; cada
 servidor guarda os próprios casos, verificações, exceções e o jeito de criar o seu servidor.
 
 ## O que tem aqui

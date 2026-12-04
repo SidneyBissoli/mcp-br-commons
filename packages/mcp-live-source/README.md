@@ -1,5 +1,8 @@
 # @sbissoli/mcp-live-source
 
+🇧🇷 [Leia em Português](https://github.com/SidneyBissoli/mcp-br-commons/blob/main/packages/mcp-live-source/LEIA-ME.md)
+
+
 Reporter for tests that run against the **live source** (contract tests, post-deploy
 smokes, recovery probes). It separates "the source changed" (drift, a defect to fix)
 from "the source is down" (nothing to fix, measure again tomorrow), keeps the circuit
@@ -11,10 +14,7 @@ glossary is at the end.
 
 ## Why
 
-Measured on 2026-10-22 in the Brazilian Senate server: 63 endpoints answered normally,
-one answered 502 in all three attempts, and the nightly contract job went red three
-times (the automatic retry burnt its attempts on a persistent 502). The portfolio panel
-then reported "the source changed". It had not. A drift detector that raises a false
+A typical case, measured in the Brazilian Senate server: 63 endpoints answer normally, one answers 502 in all three attempts, and a reporter that only sees "red" says "the source changed" (the automatic retry burns its attempts on a persistent 502). It has not. A drift detector that raises a false
 alarm on an outage is a detector that stops being read.
 
 The verdict itself comes from [`entregaDaOrigem`](https://www.npmjs.com/package/@sbissoli/mcp-upstream)
@@ -24,7 +24,7 @@ the retry, and the policy.
 
 ## The policy
 
-Decided once, for every consumer (portfolio owner, 2026-10-22):
+Decided once, for every consumer:
 
 | What happened | Exit code | Annotation |
 |---|---|---|
@@ -130,8 +130,7 @@ fault" (`deriva` predicate, default `ehAssercao`: `err.name === "AssertionError"
 name. The breaker relies on the tests of a file running in sequence — do not use
 `describe.concurrent` with `aoVivo`. The report writes with `process.stdout.write`, not
 `console.log`: vitest 5's default reporter swallows the console of tests and hooks, and the
-Actions runner only recognises `::warning` at the start of a stdout line (measured 2026-10-22,
-vitest 5.0.5). Nothing is written when the file ran no live test (`describe.runIf(false)`).
+Actions runner only recognises `::warning` at the start of a stdout line (measured with vitest 5.0.5). Nothing is written when the file ran no live test (`describe.runIf(false)`).
 
 The runner-agnostic core is `criarSuiteAoVivo({ it, afterAll }, opcoes)` on the root entry:
 bind it to another runner (node:test) by supplying the hooks and a context whose `skip(nota)`
@@ -148,9 +147,9 @@ with no retries and a short deadline) and decides by `entregaDaOrigem`:
 | The tool answered `isError` and… | Verdict | Effect |
 |---|---|---|
 | the probe did not get what it expected (timeout, network, 429, 5xx, body refused by `aceita`) | `indisponivel` | **green** with `::warning title=Fonte indisponível::tool` |
-| the source answered 4xx with an **HTML page** (gateway/WAF error page, not the resource) | `indisponivel` | green with the warning (0.3.1) |
-| the source refused (401/403) a probe that went **with a credential** (`recusaEhFora: true`) | `indisponivel` | green with the warning (0.3.1) |
-| the probe got it (source up) and the tool **answered on the 2nd call** | `indisponivel` | green with the warning: a hiccup of the source (0.4.0) |
+| the source answered 4xx with an **HTML page** (gateway/WAF error page, not the resource) | `indisponivel` | green with the warning |
+| the source refused (401/403) a probe that went **with a credential** (`recusaEhFora: true`) | `indisponivel` | green with the warning |
+| the probe got it (source up) and the tool **answered on the 2nd call** | `indisponivel` | green with the warning: a hiccup of the source |
 | the probe got it, or the source answered (4xx without an HTML page), and the tool failed on both calls | `alheio` | **red**: the tool broke with the source up; the tool's text is in the reason |
 | no probe is declared for that check | `alheio` | red: nobody measured the source |
 

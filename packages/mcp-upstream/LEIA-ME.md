@@ -149,8 +149,7 @@ catch (e) {
 
 Quem roda teste de contrato, smoke pós-deploy ou sonda contra a fonte viva precisa
 separar "a fonte mudou" (deriva, defeito a corrigir) de "a fonte está fora" (nada a
-corrigir, repetir depois). Decidir pela frase do erro é frágil — medido em 22/10/2026,
-dois formatos do portfólio pintaram o deploy e o contrato de vermelho com a origem em
+corrigir, repetir depois). Decidir pela frase do erro é frágil — no portfólio, dois formatos pintaram o deploy e o contrato de vermelho com a origem em
 502. A decisão é função do `kind`, e por isso mora aqui, igual para todos:
 
 ```ts
@@ -172,7 +171,7 @@ catch (e) {
 | `ambiguo` | `malformed_body` | Chegou corpo que não é o esperado: ou o formato mudou (deriva), ou a origem serviu a página de erro num pedido bom (o SGS faz isso em série que existe). Se resolve por **repetição** em outra ida, não por leitura desta. |
 | `alheio` | `aborted`, ou erro que não é `UpstreamError` | Não é a origem: o chamador abortou, ou é defeito do próprio código. Reprovar o contrato por isso culparia a fonte pelo que é nosso. |
 
-A função segue a cadeia `cause` do erro (desde a 0.5.1): o servidor que traduz o erro do
+A função segue a cadeia `cause` do erro: o servidor que traduz o erro do
 pacote para uma classe própria mantém o veredito da origem desde que passe o erro do
 pacote como `cause` (`new MeuErro(msg, { cause: err })`). Erro sem `UpstreamError` em
 lugar nenhum da cadeia é `alheio`.

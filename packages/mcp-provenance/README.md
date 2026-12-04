@@ -78,9 +78,7 @@ of the 1.x line in §8.
 
 The MCP SDK validates `structuredContent` against the `outputSchema` at runtime. A server
 that closes the provenance block with hand-transcribed keys (`additionalProperties: false`)
-and upgrades the package without rewriting the transcription **fails on every call** — that
-is what the measurement of 26/09/2026 showed in four servers. Since 0.2.0 the package
-publishes the projection it emits itself:
+and upgrades the package without rewriting the transcription **fails on every call**. The package therefore publishes the projection it emits itself:
 
 ```ts
 import { CONCISE_BLOCK_JSON_SCHEMA, ConciseBlockSchema } from "@sbissoli/mcp-provenance";

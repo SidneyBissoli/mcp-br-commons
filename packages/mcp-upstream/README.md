@@ -153,9 +153,7 @@ catch (e) {
 
 Contract tests, post-deploy smokes and recovery probes run against the live source and
 need to tell "the source changed" (drift, a defect to fix) from "the source is down"
-(nothing to fix, try again later). Deciding by the error's wording is brittle: measured
-on 2026-10-22, two formats in this portfolio turned a deploy and a contract run red with
-the origin answering 502. The decision is a function of `kind`, so it lives here, the
+(nothing to fix, try again later). Deciding by the error's wording is brittle: in this portfolio, two wordings turned a deploy and a contract run red with the origin answering 502. The decision is a function of `kind`, so it lives here, the
 same for every consumer:
 
 ```ts
@@ -177,7 +175,7 @@ catch (e) {
 | `ambiguo` (ambiguous) | `malformed_body` | A body arrived that is not the expected one: either the format changed (real drift) or the origin served its error page to a sound request (the Central Bank's SGS does that for series that exist). Resolved by **repeating** on another trip, not by reading this one. |
 | `alheio` (not the origin's) | `aborted`, or an error that is not an `UpstreamError` | The caller aborted, or it is a defect in our own code. Failing the contract for it would blame the source for what is ours. |
 
-The function follows the error's `cause` chain (since 0.5.1): a server that translates
+The function follows the error's `cause` chain: a server that translates
 the package error into its own class keeps the verdict of the origin as long as it passes
 the package error as `cause` (`new MyError(msg, { cause: err })`). An error with no
 `UpstreamError` anywhere in the chain is `alheio`.

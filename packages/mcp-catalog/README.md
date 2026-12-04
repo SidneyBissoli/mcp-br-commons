@@ -1,11 +1,12 @@
 # @sbissoli/mcp-catalog
 
+🇧🇷 [Leia em Português](https://github.com/SidneyBissoli/mcp-br-commons/blob/main/packages/mcp-catalog/LEIA-ME.md)
+
+
 Refreshing the catalogue an MCP server keeps in Cloudflare D1, from the Worker itself, on a cron.
 
 The catalogue (the list of indicators, dataflows, geo units… that a server's search tools query)
-used to change only when someone ran the seed by hand, and it aged silently: in December 2026 one
-server's catalogue was four months old, another's three, with hundreds of new source entries
-invisible to search. This package holds the part of the refresh that is the same everywhere — the
+changes only when someone runs the seed by hand, and it ages silently: months-old catalogues leave hundreds of new source entries invisible to search. This package holds the part of the refresh that is the same everywhere — the
 **safety of the swap**. Reading the source stays in each server.
 
 ```ts

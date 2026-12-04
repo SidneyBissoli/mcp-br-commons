@@ -34,7 +34,7 @@ The rule (`conferirSecao`, "check section"): measured ≠ locked with the same v
 **fail**; different version → fail, asking for `npm run surface:lock`. Write mode follows the
 same rule and refuses to lock a new surface under the old version.
 
-Since 0.6.0, a new version is not always enough: when the declared surface changed in a way
+A new version is not always enough: when the declared surface changed in a way
 that **breaks an existing client** (`quebrasDeContrato`, "contract breaks"), the new version
 must be on a new compatibility line — major, or minor in 0.x — in both modes. Breaks it knows:
 a tool, resource, resource template or prompt removed; a method that answered `[]` no longer
@@ -43,8 +43,7 @@ value no longer accepted, a min/max/length/items bound tightened (nested propert
 `items` included); on its output, a guaranteed field removed or made optional, a type or value
 the client did not expect, or the `outputSchema` dropped; a prompt argument removed or newly
 required. Not judged, so never a break: `anyOf`/`oneOf`/`allOf`/`$ref`/`not`, `pattern`, and a
-new `additionalProperties: false` (an undeclared parameter used to be ignored silently;
-refusing it makes an existing error visible). Applied to the history of the seven servers'
+new `additionalProperties: false` (an undeclared parameter that was ignored silently is refused, which makes an existing error visible). Applied to the history of the seven servers'
 locks (35 surface changes), it finds one break: the medical server's 2.0.0, which was a major.
 The question came from a reader of the replay article (jkming): a changed argument shape on an
 existing tool is the most common silent break.
@@ -96,11 +95,11 @@ existing tool is the most common silent break.
 Workflow for whoever changes the surface: `npm version <level> --no-git-tag-version` →
 `npm run surface:lock` → commit the lock with it.
 
-## Publishing the fingerprint so clients can check it (0.5.0)
+## Publishing the fingerprint so clients can check it
 
 The lock makes the publisher keep the promise; on its own, a client still can't check it,
 because the hash lives in the repository and the registry entry carries only the version.
-From 0.5.0 the fingerprint is published **with each release, in the registry entry**, under
+The fingerprint is published **with each release, in the registry entry**, under
 `_meta["io.modelcontextprotocol.registry/publisher-provided"]` in `server.json`. A host can
 recompute it on first connect and refuse, or ask again, when it differs from what the registry
 lists for that version. The canonical form is written down in **[SPEC.md](SPEC.md)**, so that a
@@ -140,9 +139,8 @@ node verify.mjs io.github.SidneyBissoli/bcb-br-mcp
 ```
 
 **Who publishes it.** Besides the seven servers this package was written for, **worklore**
-publishes the form with its own implementation, from 0.6.0: `node verify.mjs
-io.github.worklore/worklore` accepts its registry entry against production (checked on
-2026-10-08). That second implementation is also what found the integer-key bug fixed in 0.5.3
+publishes the form with its own implementation: `node verify.mjs
+io.github.worklore/worklore` accepts its registry entry against production. That second implementation is also what found the integer-key bug
 ([SPEC.md §3](SPEC.md)).
 
 That shows the live server is what the registry published for that version (the registry does not

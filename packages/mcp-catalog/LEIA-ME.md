@@ -1,12 +1,11 @@
 # @sbissoli/mcp-catalog
 
+🇺🇸 [Read in English](https://github.com/SidneyBissoli/mcp-br-commons/blob/main/packages/mcp-catalog/README.md)
+
+
 Renovação do catálogo que um servidor MCP guarda no D1 da Cloudflare, pelo próprio Worker, num cron.
 
-O catálogo (a lista de indicadores, dataflows, geo units… que as tools de busca consultam) só mudava
-quando alguém rodava o seed à mão, e envelhecia calado. Nas sondas de 02 e 03/12/2026, o do ilo era
-de 07/08 (8 dataflows novos invisíveis) e o do uis de 03/09 (~240 indicadores novos invisíveis). O
-ilo ganhou um cron próprio; o uis foi o segundo, e a parte comum veio para cá: a **segurança da
-troca**. A leitura da fonte fica em cada servidor.
+O catálogo (a lista de indicadores, dataflows, geo units… que as tools de busca consultam) só muda quando alguém roda o seed à mão, e envelhece calado: um catálogo de meses atrás deixa centenas de entradas novas da fonte invisíveis à busca. Este pacote guarda a parte da renovação que é igual em todo lugar: a **segurança da troca**. A leitura da fonte fica em cada servidor.
 
 | Export | O quê |
 |---|---|

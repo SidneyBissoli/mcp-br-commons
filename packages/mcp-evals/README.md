@@ -4,8 +4,7 @@
 
 Eval harness for **tool selection** in MCP servers: it measures how accurately a model
 picks the right tool from the catalogue, given a realistic query in the persona of the
-server's target user. A generalisation of the senado-br-mcp-cloudflare harness (`evals/`),
-promoted to a portfolio component in Phase 0 (Deliverable 5).
+server's target user. It generalises the senado-br-mcp-cloudflare harness (`evals/`).
 
 > The gate decisions are Portuguese strings; they are glossed at the end.
 
@@ -112,7 +111,7 @@ Runner exit codes: `0` = complete run (authoritative gate) or skipped without an
 `2` = one or more fixtures did not reach the model (PRELIMINARY gate — do not use it for a
 decision).
 
-## Migrating the senado harness (adoption in Phase 1)
+## Migrating the senado harness
 
 Adoption swaps imports without changing behaviour — the gate messages are reproduced
 byte for byte (compatibility test in `tests/score.test.ts`). Map:

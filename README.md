@@ -1,56 +1,65 @@
 # mcp-br-commons
 
-Componentes compartilhados do meu portfólio de servidores MCP (dados abertos
-brasileiros e internacionais: Senado Federal, DATASUS, BCB, IBGE, ILOSTAT,
-terminologias médicas).
+🇧🇷 [Leia em Português](https://github.com/SidneyBissoli/mcp-br-commons/blob/main/LEIA-ME.md)
 
-> **Aviso**: estes pacotes são mantidos para o meu portfólio. São publicados
-> abertamente e você pode usá-los, mas o roadmap, as decisões de design e o
-> ritmo de manutenção seguem as necessidades dos meus servidores — não há
-> compromisso de estabilidade de API para terceiros.
+Shared components of my portfolio of MCP servers (Brazilian and international open
+data: Brazilian Federal Senate, DATASUS, BCB, IBGE, ILOSTAT, medical terminologies).
 
-## Pacotes
+> **Notice**: these packages are maintained for my portfolio. They are published openly
+> and you may use them, but the roadmap, design decisions and maintenance pace follow
+> what my servers need — there is no API stability promise for third parties.
 
-| Pacote | O quê | Versão publicada |
+Exported names are in Portuguese; each package's README (in English) explains the ones it
+uses.
+
+## Packages
+
+| Package | What it does | Published version |
 |---|---|---|
-| [`@sbissoli/mcp-provenance`](packages/mcp-provenance) | Contrato de proveniência: todo retorno de tool carrega fonte, endpoint, período, data de extração, licença e diagnóstico de origem (`retrieval`, contrato v1.1), em dois modos (`concise`/`detailed`) | [npm](https://www.npmjs.com/package/@sbissoli/mcp-provenance) |
-| [`@sbissoli/mcp-stats`](packages/mcp-stats) | Motor de estatísticas (média/mediana/distribuição/topN/agruparPor) para tools tabulares, exibição por idioma | [npm](https://www.npmjs.com/package/@sbissoli/mcp-stats) |
-| [`@sbissoli/mcp-evals`](packages/mcp-evals) | Harness de evals de seleção de tool: extrator de catálogo (fake McpServer, captura `.tool` e `.registerTool`), validação de fixtures, scorer offline (top-1/top-k/por-área), gate de acurácia e runner via Anthropic Messages API | [npm](https://www.npmjs.com/package/@sbissoli/mcp-evals) |
-| [`@sbissoli/mcp-search`](packages/mcp-search) | As tools `search`/`fetch` do contrato Deep Research do ChatGPT: schemas, envelope (JSON em `content` + `structuredContent`), índice em memória com ranking simples e a fábrica `registerDeepResearchTools` — o servidor fornece só o índice e o renderizador | [npm](https://www.npmjs.com/package/@sbissoli/mcp-search) |
-| [`@sbissoli/mcp-surface`](packages/mcp-surface) | Impressão digital da superfície: `initialize` (instructions + capabilities) + tools/resources/prompts + quem responde sem token, travados ao lado da versão no `surface.lock.json` — mudou sem subir a versão = build vermelho e deploy recusado; CLI `mcp-surface` para regravar, conferir o endpoint no ar e fazer o replay das versões publicadas | [npm](https://www.npmjs.com/package/@sbissoli/mcp-surface) |
-| [`@sbissoli/mcp-upstream`](packages/mcp-upstream) | Fetch comum dos servidores MCP: retry com backoff e Retry-After, timeout por tentativa e orçamento por chamada, e a contagem de tentativas e anomalias que alimenta o `retrieval` do contrato de proveniência v1.1 | [npm](https://www.npmjs.com/package/@sbissoli/mcp-upstream) |
-| [`@sbissoli/mcp-live-source`](packages/mcp-live-source) | Repórter de teste contra a fonte viva (contrato, smoke, sonda): separa "a fonte mudou" de "a fonte está fora" pelo veredito do mcp-upstream, disjuntor, retentativa, e o resumo e as anotações do GitHub Actions num contrato fixo que o painel lê (`Fonte indisponível` = verde com aviso) | [npm](https://www.npmjs.com/package/@sbissoli/mcp-live-source) |
-| [`@sbissoli/mcp-telemetry`](packages/mcp-telemetry) | Leitura do envelope da resposta para a telemetria: desfecho por mensagem JSON-RPC (SSE ou JSON cru) num ramo teado do corpo, sem segurar bytes do cliente, com prazo para streams sem fim (`subscriptions/listen`); a classe do erro vem do classificador de cada servidor | [npm](https://www.npmjs.com/package/@sbissoli/mcp-telemetry) |
-| [`@sbissoli/mcp-catalog`](packages/mcp-catalog) | Renovação do catálogo no D1 pelo próprio Worker (cron): guarda de tamanho — resposta truncada da fonte nunca substitui um catálogo bom — e troca numa transação só | [npm](https://www.npmjs.com/package/@sbissoli/mcp-catalog) |
-| [`@sbissoli/mcp-tool-tests`](packages/mcp-tool-tests) | As camadas de teste por ferramenta: tabela de casos com conteúdo conferido, gravação e reprodução das fontes pelo `fetch`, cliente MCP de teste, guarda de cobertura derivada do `tools/list`, portões de tamanho e de teto do `limite` e as guardas estáticas de `total` e de parâmetro de modo | [npm](https://www.npmjs.com/package/@sbissoli/mcp-tool-tests) |
+| [`@sbissoli/mcp-provenance`](packages/mcp-provenance) | Provenance contract: every tool result carries source, endpoint, period, extraction date, license and origin diagnostics (`retrieval`), in two modes (`concise`/`detailed`) | [npm](https://www.npmjs.com/package/@sbissoli/mcp-provenance) |
+| [`@sbissoli/mcp-stats`](packages/mcp-stats) | Statistics engine (mean/median/distribution/topN/groupBy) for tabular tools, with display per language | [npm](https://www.npmjs.com/package/@sbissoli/mcp-stats) |
+| [`@sbissoli/mcp-evals`](packages/mcp-evals) | Tool-selection eval harness: catalogue extractor (fake McpServer, captures `.tool` and `.registerTool`), fixture validation, offline scorer (top-1/top-k/per area), accuracy gate and a runner over the Anthropic Messages API | [npm](https://www.npmjs.com/package/@sbissoli/mcp-evals) |
+| [`@sbissoli/mcp-search`](packages/mcp-search) | The `search`/`fetch` tools of ChatGPT's Deep Research contract: schemas, envelope (JSON in `content` + `structuredContent`), in-memory index with simple ranking and the `registerDeepResearchTools` factory — the server supplies only the index and the renderer | [npm](https://www.npmjs.com/package/@sbissoli/mcp-search) |
+| [`@sbissoli/mcp-surface`](packages/mcp-surface) | Surface fingerprint: `initialize` (instructions + capabilities) + tools/resources/prompts + who answers without a token, locked next to the version in `surface.lock.json` — changed without a version bump = red build and refused deploy; `mcp-surface` CLI to rewrite the lock, check the live endpoint and replay published versions | [npm](https://www.npmjs.com/package/@sbissoli/mcp-surface) |
+| [`@sbissoli/mcp-upstream`](packages/mcp-upstream) | Shared fetch for the MCP servers: retry with backoff and Retry-After, per-attempt timeout and per-call budget, and the count of attempts and anomalies that feeds the provenance contract's `retrieval` | [npm](https://www.npmjs.com/package/@sbissoli/mcp-upstream) |
+| [`@sbissoli/mcp-live-source`](packages/mcp-live-source) | Reporter for tests against the live source (contract, smoke, probe): tells "the source changed" from "the source is down" by the mcp-upstream verdict, circuit breaker, retry, and the GitHub Actions summary and annotations in a fixed contract the panel reads (`Fonte indisponível` = green with a warning) | [npm](https://www.npmjs.com/package/@sbissoli/mcp-live-source) |
+| [`@sbissoli/mcp-telemetry`](packages/mcp-telemetry) | Reads the response envelope for telemetry: outcome per JSON-RPC message (SSE or raw JSON) on a tee'd branch of the body, never holding the client's bytes, with a deadline for endless streams (`subscriptions/listen`); the error class comes from each server's classifier | [npm](https://www.npmjs.com/package/@sbissoli/mcp-telemetry) |
+| [`@sbissoli/mcp-catalog`](packages/mcp-catalog) | Catalogue refresh in D1 by the Worker itself (cron): size guard — a truncated source response never replaces a good catalogue — and a swap in a single transaction | [npm](https://www.npmjs.com/package/@sbissoli/mcp-catalog) |
+| [`@sbissoli/mcp-tool-tests`](packages/mcp-tool-tests) | The per-tool test layers: case table with content checks, record and replay of the sources through `fetch`, MCP test client, coverage guard derived from `tools/list`, response-size and `limite`-ceiling gates, and the static `total` and mode-parameter guards | [npm](https://www.npmjs.com/package/@sbissoli/mcp-tool-tests) |
 
-A versão de cada pacote fica no npm (e no `package.json` e no `CHANGELOG.md` dele), não
-nesta tabela: número copiado à mão envelhece calado — até 07/10/2026 quatro das cinco
-versões listadas aqui estavam atrasadas e o `mcp-upstream` faltava.
+Each package's version lives on npm (and in its `package.json` and `CHANGELOG.md`), not in
+this table: a number copied by hand ages silently.
 
-Além dos pacotes, o monorepo abriga como **pastas copiáveis** (não importáveis):
+Besides the packages, the monorepo holds **copyable folders** (not importable), documented
+in Portuguese:
 
-- [`templates/cloudflare-worker/`](templates/cloudflare-worker) — esqueleto de
-  hosting Cloudflare: Worker + Streamable HTTP (`createMcpHandler`, MCP SDK v2) +
-  rate limit + Durable Object de estatísticas de uso + health/status + tool de
-  exemplo com proveniência — **entregue** (instruções de instanciação no README
-  da pasta)
-- [`templates/pipeline-dados/`](templates/pipeline-dados) — receita R → parquet
-  versionado → consulta, com `datapackage.json` (Frictionless v2), CHANGELOG de
-  dataset, licença e citação — **entregue** (receita no README da pasta)
+- [`templates/cloudflare-worker/`](templates/cloudflare-worker) — Cloudflare hosting
+  skeleton: Worker + Streamable HTTP (`createMcpHandler`, MCP SDK v2) + rate limiting +
+  usage-statistics Durable Object + health/status + an example tool with provenance
+  (instantiation instructions in the folder's README)
+- [`templates/pipeline-dados/`](templates/pipeline-dados) — recipe R → versioned Parquet →
+  query, with `datapackage.json` (Frictionless v2), dataset CHANGELOG, license and citation
+  (recipe in the folder's README)
 
-## Desenvolvimento
+## Development
 
 ```bash
 npm install
+npm run build
 npm run typecheck
 npm test
 ```
 
-Monorepo com npm workspaces. Cada pacote tem seus próprios testes (vitest) e
-`tsconfig.json` estendendo `tsconfig.base.json`.
+Monorepo with npm workspaces. Each package has its own tests (vitest) and a
+`tsconfig.json` extending `tsconfig.base.json`. Build before typecheck: the template
+imports its siblings by their public name, which resolves to `dist/`.
 
-## Licença
+## Contributing
 
-MIT — ver [`LICENSE`](LICENSE). Cada pacote leva o mesmo arquivo na sua pasta, e o npm o
-inclui no tarball a partir da próxima release de cada um.
+Bugs and suggestions through the [issues](https://github.com/SidneyBissoli/mcp-br-commons/issues).
+Before opening a pull request, run `npm run build`, `npm run typecheck` and `npm test` at the
+root.
+
+## License
+
+MIT — see [`LICENSE`](LICENSE). Each package carries the same file in its folder.

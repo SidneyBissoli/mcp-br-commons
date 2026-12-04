@@ -36,7 +36,7 @@ The literal contract from OpenAI's docs (`developers.openai.com/api/docs/mcp`, r
   the cache key only exist inside it.
 - **The contract's keys win on collision** with the attached extras.
 - **`search` cuts at `limit`** (default 10) even if the index returns more.
-- **Strict input** (0.9.0): `searchInputSchema` and `fetchInputSchema` are `z.strictObject`
+- **Strict input**: `searchInputSchema` and `fetchInputSchema` are `z.strictObject`
   and publish `additionalProperties: false`. A key outside the contract is refused with an
   error that names it, instead of being silently dropped. Whoever registers through `.shape`
   (`z.object(shape)`) LOSES the strictness — pass the object, or apply `.strict()` on your
@@ -127,10 +127,10 @@ collections.
 
 Every substring search against the name the source uses has the same defect: whoever asks
 with the everyday word, or with another country's spelling, does not get a bad result — they
-get **zero, silently**. Measured in the portfolio in September 2026: `labor` 0 × labour 176 in
+get **zero, silently**. Measured in the portfolio: `labor` 0 × labour 176 in
 ILOSTAT; `enrollment` 0 × enrolment 227 in UIS; `populacao` 0 × população 520 and `renda` 72 ×
 rendimento 1,126 in IBGE; `câncer` 0 × neoplasia maligna 439 in ICD-10 (CID-10); `calote` 0 ×
-inadimplência 484 in BCB. Since 0.5.0 the recipe lives here; each server brings only the table.
+inadimplência 484 in BCB. The recipe lives here; each server brings only the table.
 
 ```ts
 import { createVocabulary } from "@sbissoli/mcp-search";
@@ -157,12 +157,8 @@ stopword-only query still counts); each term becomes an OR of the term itself, i
 (per-language rules that do not fabricate fragments) and the source's spellings; terms are
 ANDed. An empty table is a null expansion.
 
-**Word boundary (since 0.6.0).** A pattern matches the **start** of a word, never the middle.
-Up to 0.5.0 it was a substring at any position, and a substring without a boundary invents
-results without raising an error: measured on 22/09/2026, `uber` matched 1 CNAE subclass and
-it was inside `TUBÉRCULOS`; `ovo` matched 11 and 9 were `NOVOS`; `idade` matched 6,092 of the
-9,336 SIDRA aggregates, almost all inside `atividade`; and in the UIS catalogue `male`
-matched inside `female`, so asking about men brought women. The boundary is only at the start
+**Word boundary.** A pattern matches the **start** of a word, never the middle. A substring at any position invents results without raising an error: measured in the portfolio, `uber` matches 1 CNAE subclass and it is inside `TUBÉRCULOS`; `ovo` matches 11 and 9 are `NOVOS`; `idade` matches 6,092 of the
+9,336 SIDRA aggregates, almost all inside `atividade`; and in the UIS catalogue `male` matches inside `female`, so asking about men brings women. The boundary is only at the start
 because the tables keep STEMS on purpose (`ocupa` reaches ocupação/ocupadas, `odontolog`
 reaches odontológico/odontologia, `child` reaches children): requiring a boundary at the end
 would take `ocupa` from 1,609 to 0.

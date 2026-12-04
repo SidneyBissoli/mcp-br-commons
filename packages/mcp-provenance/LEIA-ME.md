@@ -77,9 +77,7 @@ regra de compatibilidade da linha 1.x em §8.
 
 O SDK do MCP valida `structuredContent` contra o `outputSchema` em runtime. Um servidor
 que fecha o bloco de proveniência com as chaves transcritas à mão
-(`additionalProperties: false`) e sobe o pacote sem reescrever a transcrição **falha em
-toda chamada** — foi o que a medição de 26/09/2026 mostrou em quatro servidores. Desde a
-0.2.0 o pacote publica a projeção que ele mesmo emite:
+(`additionalProperties: false`) e sobe o pacote sem reescrever a transcrição **falha em toda chamada**. Por isso o pacote publica a projeção que ele mesmo emite:
 
 ```ts
 import { CONCISE_BLOCK_JSON_SCHEMA, ConciseBlockSchema } from "@sbissoli/mcp-provenance";

@@ -4,8 +4,7 @@
 
 Harness de evals de **seleção de tool** para servidores MCP: mede a acurácia com que um
 modelo escolhe a tool certa do catálogo, dada uma consulta realista na persona do
-usuário-alvo do servidor. Generalização do harness do senado-br-mcp-cloudflare
-(`evals/`), promovido a componente do portfólio na Fase 0 (Entregável 5).
+usuário-alvo do servidor. Generaliza o harness do senado-br-mcp-cloudflare (`evals/`).
 
 O núcleo (extrator de catálogo + validação de fixtures + scorer + gate) roda **offline em
 `npm test`**, sem rede e sem modelo — renomear/remover uma tool quebra o teste de
@@ -109,7 +108,7 @@ Exit codes do runner: `0` = rodada completa (gate autoritativo) ou pulada sem AP
 `2` = uma ou mais fixtures não chegaram ao modelo (gate PRELIMINAR — não usar para
 decisão).
 
-## Migração do harness do senado (adoção na Fase 1)
+## Migração do harness do senado
 
 A adoção troca imports sem mudar comportamento — as mensagens de gate são reproduzidas
 byte-a-byte (teste de compatibilidade em `tests/score.test.ts`). Mapa:

@@ -37,6 +37,10 @@ in Portuguese:
   skeleton: Worker + Streamable HTTP (`createMcpHandler`, MCP SDK v2) + rate limiting +
   usage-statistics Durable Object + health/status + an example tool with provenance
   (instantiation instructions in the folder's README)
+- [`templates/cloudflare-worker-container/`](templates/cloudflare-worker-container) — the
+  same edge for a server that runs in a Cloudflare Container (native DuckDB, Python): landing,
+  discovery, Host/Origin, optional bearer, rate limiting and telemetry in the Worker, `/mcp`
+  proxied to the container (container contract in the folder's README)
 - [`templates/pipeline-dados/`](templates/pipeline-dados) — recipe R → versioned Parquet →
   query, with `datapackage.json` (Frictionless v2), dataset CHANGELOG, license and citation
   (recipe in the folder's README)

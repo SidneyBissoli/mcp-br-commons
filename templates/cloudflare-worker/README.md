@@ -1,6 +1,6 @@
 # Template de hosting Cloudflare para servidores MCP
 
-Esqueleto instanciável do portfólio (Fase 0, Entregável 2): Worker + Streamable
+Esqueleto instanciável do portfólio: Worker + Streamable
 HTTP + rate limit + Durable Object de estatísticas de uso + health/status.
 Esta pasta **se copia, não se importa** — cada servidor novo nasce de uma cópia
 dela e evolui por conta própria.

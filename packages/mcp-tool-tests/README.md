@@ -1,5 +1,8 @@
 # @sbissoli/mcp-tool-tests
 
+🇧🇷 [Leia em Português](https://github.com/SidneyBissoli/mcp-br-commons/blob/main/packages/mcp-tool-tests/LEIA-ME.md)
+
+
 The per-tool test layers of the portfolio's MCP servers, as a library: a case table with
 **content-checked** assertions, **record and replay of the data sources through `fetch`**, an MCP
 **test client**, a **coverage guard** derived from `tools/list`, the **response-size and `limite`-ceiling
@@ -10,11 +13,8 @@ parameter warns when it is ignored).
 
 ## Why
 
-Until late 2026 the deploy smoke of these servers called a handful of tools, and defects that raise no
-error ("a convincing but wrong answer") were found by hand. The four-layer plan (2026-11-29) put every
-tool through: (1) a coverage guard, (2) a live run with content checks, (3) a replay of the recorded
-sources inside `npm test`, (4) evals. It was built first in one server, completed in another, and then
-copied — and copies drift. This package is the shared core; each server keeps its own cases, checks,
+A deploy smoke that calls a handful of tools leaves defects that raise no error ("a convincing but wrong answer") to be found by hand. The four layers put every tool through: (1) a coverage guard, (2) a live run with content checks, (3) a replay of the recorded
+sources inside `npm test`, (4) evals. Copied from server to server, that machinery drifts. This package is the shared core; each server keeps its own cases, checks,
 exceptions and server factory.
 
 ## What is here

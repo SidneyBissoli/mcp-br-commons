@@ -38,7 +38,7 @@ em 2026-09-02):
   real da extração e a chave de cache só existem dentro dela.
 - **As chaves do contrato vencem em colisão** com os extras anexados.
 - **`search` corta no `limit`** (padrão 10) mesmo que o índice devolva mais.
-- **Entrada estrita** (0.9.0): `searchInputSchema` e `fetchInputSchema` são
+- **Entrada estrita**: `searchInputSchema` e `fetchInputSchema` são
   `z.strictObject` e publicam `additionalProperties: false`. Chave fora do
   contrato é recusada com erro que a nomeia, em vez de descartada em
   silêncio. Quem registra pelo `.shape` (`z.object(shape)`) PERDE a
@@ -131,11 +131,10 @@ desempate pela ordem do acervo. Consulta vazia ou sem casamento devolve `[]`.
 
 Toda busca por substring contra o nome que a fonte usa tem o mesmo defeito:
 quem pergunta com a palavra de todo dia, ou com a grafia de outro país, não
-recebe um resultado ruim — recebe **zero, calado**. Medido no portfólio em
-setembro de 2026: `labor` 0 × labour 176 no ILOSTAT; `enrollment` 0 × enrolment
+recebe um resultado ruim — recebe **zero, calado**. Medido no portfólio: `labor` 0 × labour 176 no ILOSTAT; `enrollment` 0 × enrolment
 227 na UIS; `populacao` 0 × população 520 e `renda` 72 × rendimento 1.126 no
 IBGE; `câncer` 0 × neoplasia maligna 439 na CID-10; `calote` 0 × inadimplência
-484 no BCB. Desde a 0.5.0 a receita mora aqui; cada servidor traz só a tabela.
+484 no BCB. A receita mora aqui; cada servidor traz só a tabela.
 
 ```ts
 import { createVocabulary } from "@sbissoli/mcp-search";
@@ -162,13 +161,8 @@ ficam fora do AND (consulta só de stopword continua valendo); cada termo vira u
 OR do próprio termo, do singular (regras por idioma que não fabricam caco) e das
 grafias da fonte; termos em AND. Tabela vazia é expansão nula.
 
-**Fronteira de palavra (desde a 0.6.0).** O padrão casa o **início** de uma
-palavra, nunca o miolo. Até a 0.5.0 era substring em qualquer posição, e
-substring sem fronteira inventa resultado sem dar erro: medido em 22/09/2026,
-`uber` casava 1 subclasse da CNAE e era dentro de `TUBÉRCULOS`; `ovo` casava 11
-e 9 eram `NOVOS`; `idade` casava 6.092 dos 9.336 agregados do SIDRA, quase
-todos dentro de `atividade`; e no catálogo da UIS `male` casava dentro de
-`female`, então perguntar por homens trazia mulheres. A fronteira é só no
+**Fronteira de palavra.** O padrão casa o **início** de uma palavra, nunca o miolo. Substring em qualquer posição inventa resultado sem dar erro: medido no portfólio, `uber` casa 1 subclasse da CNAE e é dentro de `TUBÉRCULOS`; `ovo` casa 11 e 9 são `NOVOS`; `idade` casa 6.092 dos 9.336 agregados do SIDRA, quase
+todos dentro de `atividade`; e no catálogo da UIS `male` casa dentro de `female`, então perguntar por homens traz mulheres. A fronteira é só no
 início porque as tabelas guardam RADICAIS de propósito (`ocupa` alcança
 ocupação/ocupadas, `odontolog` alcança odontológico/odontologia, `child`
 alcança children): exigir fronteira no fim levaria `ocupa` de 1.609 para 0.

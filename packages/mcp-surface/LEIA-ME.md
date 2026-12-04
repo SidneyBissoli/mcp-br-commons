@@ -31,7 +31,7 @@ A regra (`conferirSecao`): medido ≠ travado e versão igual → **falha**; ver
 falha pedindo `npm run surface:lock`. O modo de escrita obedece à mesma regra e recusa
 travar superfície nova sob a versão antiga.
 
-Desde a 0.6.0, versão nova nem sempre basta: quando a superfície declarada mudou de um jeito
+Versão nova nem sempre basta: quando a superfície declarada mudou de um jeito
 que **quebra cliente existente** (`quebrasDeContrato`), a versão nova tem de estar numa linha
 de compatibilidade nova — major, ou minor em 0.x —, nos dois modos. Quebras reconhecidas:
 tool, resource, resource template ou prompt removido; método que respondia `[]` e deixou de
@@ -40,9 +40,7 @@ valor de `enum`/`const` que deixou de ser aceito, limite mínimo/máximo/tamanho
 apertou (inclusive em propriedades aninhadas e `items`); na saída, campo garantido removido ou
 que virou opcional, tipo ou valor que o cliente não esperava, `outputSchema` retirado; argumento
 de prompt removido ou que passou a obrigatório. Não julgados, logo nunca quebra:
-`anyOf`/`oneOf`/`allOf`/`$ref`/`not`, `pattern` e `additionalProperties: false` novo (o
-parâmetro não declarado era ignorado calado; recusá-lo torna visível um erro que já existia —
-decisão do dono, 11/10/2026). Aplicada ao histórico das travas dos sete servidores (35
+`anyOf`/`oneOf`/`allOf`/`$ref`/`not`, `pattern` e `additionalProperties: false` novo (o parâmetro não declarado, que era ignorado calado, passa a ser recusado, o que torna visível um erro que já existia). Aplicada ao histórico das travas dos sete servidores (35
 mudanças de superfície), acusa uma quebra só: a 2.0.0 do medical, que saiu em major. A
 pergunta veio de um leitor do artigo do replay (jkming, dev.to 3h0n8): mudar a forma dos
 argumentos de uma tool existente é a quebra calada mais comum.
@@ -91,11 +89,10 @@ argumentos de uma tool existente é a quebra calada mais comum.
 Fluxo de quem muda a superfície: `npm version <nível> --no-git-tag-version` →
 `npm run surface:lock` → commitar o lock junto.
 
-## Publicar a impressão digital para o cliente conferir (0.5.0)
+## Publicar a impressão digital para o cliente conferir
 
 A trava faz o publicador cumprir a promessa, mas sozinha não deixa o cliente conferir: o hash
-mora no repositório e a entrada do registro só leva a versão. Desde a 0.5.0 a impressão
-digital vai **com cada release, na entrada do registro**, sob
+mora no repositório e a entrada do registro só leva a versão. A impressão digital vai **com cada release, na entrada do registro**, sob
 `_meta["io.modelcontextprotocol.registry/publisher-provided"]` do `server.json`; o host
 recalcula na primeira conexão e recusa, ou pede nova aprovação, se divergir. A forma canônica
 está escrita em **[SPEC.md](SPEC.md)**, para um host de outra pessoa chegar aos mesmos bytes;
@@ -120,10 +117,8 @@ público**, e não só a palavra do publicador, rode os testes da trava a partir
 compare `declarada.sha256` do `surface.lock.json` com o `declared.sha256` do registro.
 
 **Quem publica.** Além dos sete servidores para os quais este pacote foi escrito, o **worklore**
-publica a forma com implementação própria, desde a 0.6.0: `node verify.mjs
-io.github.worklore/worklore` aceita a entrada dele no registro contra a produção (conferido em
-08/10/2026). Foi essa segunda implementação que achou o defeito das chaves de cara inteira,
-corrigido na 0.5.3 ([SPEC.md §3](SPEC.md)).
+publica a forma com implementação própria: `node verify.mjs
+io.github.worklore/worklore` aceita a entrada dele no registro contra a produção. Foi essa segunda implementação que achou o defeito das chaves de cara inteira ([SPEC.md §3](SPEC.md)).
 
 ## Teste com forma de cliente (`@sbissoli/mcp-surface/cliente`)
 

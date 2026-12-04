@@ -1,6 +1,6 @@
 # Padrão de pipeline de dados (R → parquet versionado → consulta)
 
-Receita reprodutível do portfólio (Fase 0, Entregável 4): como um dataset sai de
+Receita reprodutível do portfólio: como um dataset sai de
 um pipeline R, vira **parquet versionado com metadado citável** e chega à
 consulta num servidor MCP. Esta pasta **se copia, não se importa** — cada
 dataset novo nasce de uma cópia dela e evolui por conta própria.

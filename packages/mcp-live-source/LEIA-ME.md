@@ -1,5 +1,8 @@
 # @sbissoli/mcp-live-source
 
+🇺🇸 [Read in English](https://github.com/SidneyBissoli/mcp-br-commons/blob/main/packages/mcp-live-source/README.md)
+
+
 Repórter de teste contra a **fonte viva** (teste de contrato, smoke pós-deploy, sonda de
 recuperação). Separa "a fonte mudou" (deriva, defeito a corrigir) de "a fonte está fora"
 (nada a corrigir, medir de novo amanhã), mantém o disjuntor, repete o que vale repetir e
@@ -10,10 +13,7 @@ portfólio lê.
 
 ## Por quê
 
-Medido em 22/10/2026 no servidor do Senado: 63 endpoints responderam normalmente, um
-respondeu 502 nas três tentativas, e o job noturno de contrato ficou vermelho três vezes
-(o retry automático gastou as tentativas num 502 que persistia). O painel do portfólio
-disse "a fonte mudou". Não tinha mudado. Detector de deriva que dá alarme falso em queda
+Um caso típico, medido no servidor do Senado: 63 endpoints respondem normalmente, um responde 502 nas três tentativas, e um repórter que só vê "vermelho" diz "a fonte mudou" (o retry automático gasta as tentativas num 502 que persiste). Não mudou. Detector de deriva que dá alarme falso em queda
 da fonte é detector que deixa de ser lido.
 
 O veredito em si vem de [`entregaDaOrigem`](https://www.npmjs.com/package/@sbissoli/mcp-upstream)
@@ -23,7 +23,7 @@ retentativa e a política.
 
 ## A política
 
-Decidida uma vez, para todo consumidor (dono do portfólio, 22/10/2026):
+Decidida uma vez, para todo consumidor:
 
 | O que aconteceu | Código de saída | Anotação |
 |---|---|---|
@@ -129,7 +129,7 @@ vírgula); padrão é o nome do teste. O disjuntor depende de os testes do arqui
 sequência — não usar `describe.concurrent` com `aoVivo`. O relatório escreve com
 `process.stdout.write`, não `console.log`: o reporter padrão do vitest 5 engole o console
 dos testes e dos hooks, e o runner do Actions só reconhece `::warning` no início de uma
-linha do stdout (medido em 22/10/2026, vitest 5.0.5). Nada é escrito quando o arquivo não
+linha do stdout (medido com o vitest 5.0.5). Nada é escrito quando o arquivo não
 rodou nenhum teste ao vivo (`describe.runIf(false)`).
 
 O núcleo independente de runner é `criarSuiteAoVivo({ it, afterAll }, opcoes)`, no
@@ -147,9 +147,9 @@ por `entregaDaOrigem`:
 | A tool devolveu `isError` e… | Veredito | Efeito |
 |---|---|---|
 | a sonda não obteve o esperado (timeout, rede, 429, 5xx, corpo que `aceita` recusou) | `indisponivel` | **verde** com `::warning title=Fonte indisponível::tool` |
-| a origem respondeu 4xx com **página HTML** (página de erro de gateway/WAF, não o recurso) | `indisponivel` | verde com o aviso (0.3.1) |
-| a origem recusou (401/403) uma sonda que foi **com credencial** (`recusaEhFora: true`) | `indisponivel` | verde com o aviso (0.3.1) |
-| a sonda obteve (fonte de pé) e a tool **respondeu na 2ª chamada** | `indisponivel` | verde com o aviso: soluço da origem (0.4.0) |
+| a origem respondeu 4xx com **página HTML** (página de erro de gateway/WAF, não o recurso) | `indisponivel` | verde com o aviso |
+| a origem recusou (401/403) uma sonda que foi **com credencial** (`recusaEhFora: true`) | `indisponivel` | verde com o aviso |
+| a sonda obteve (fonte de pé) e a tool **respondeu na 2ª chamada** | `indisponivel` | verde com o aviso: soluço da origem |
 | a sonda obteve, ou a origem respondeu (4xx sem página HTML), e a tool falhou nas duas chamadas | `alheio` | **vermelho**: a tool quebrou com a fonte de pé; o texto da tool vai no motivo |
 | não há sonda declarada para a verificação | `alheio` | vermelho: ninguém mediu a fonte |
 

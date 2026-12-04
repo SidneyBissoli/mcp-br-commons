@@ -1,5 +1,8 @@
 # @sbissoli/mcp-telemetry
 
+🇧🇷 [Leia em Português](https://github.com/SidneyBissoli/mcp-br-commons/blob/main/packages/mcp-telemetry/LEIA-ME.md)
+
+
 Reads the **envelope** of an MCP server's response for telemetry: it turns "the server
 answered HTTP 200" into "this JSON-RPC message succeeded / failed, and with which class".
 It reads SSE or raw JSON from a **tee'd branch** of the body, never holds the client's
@@ -11,14 +14,12 @@ glossary is at the end.
 
 ## Why
 
-The MCP protocol writes errors **inside** the message and leaves HTTP at 200. Measured in
-production (2026-09-24, four servers): a schema rejection answers 200 with
+The MCP protocol writes errors **inside** the message and leaves HTTP at 200. Measured in production, in four servers: a schema rejection answers 200 with
 `result.isError: true`; an unknown tool answers 200 with JSON-RPC code −32602. Telemetry
 that decides by HTTP counts those failures as successes — or, when the tool hook never ran,
 does not count them at all.
 
-The reader started in one server and was copied to six others; by 2026-12-01 the seven
-copies had drifted (232 to 296 lines). This package is the single copy. What differed
+Copies of this reader in seven servers drift apart (232 to 296 lines each). This package is the single copy. What differed
 between them — how a failure is *named* — is injected by each server through
 `ClassificadorDeErro`.
 
@@ -47,7 +48,7 @@ return paraCliente;
 
 ## The deadline
 
-Measured on 2026-12-01 with `wrangler tail`: `subscriptions/listen` (MCP protocol
+Measured with `wrangler tail`: `subscriptions/listen` (MCP protocol
 2026-07-28) is a POST whose stream stays open while the client listens (272 s in the case
 seen). A reader waiting for the end of that stream is cancelled by Cloudflare 30 s after
 the invocation ends ("waitUntil() tasks did not complete…", 9–22 per hour), and the call's

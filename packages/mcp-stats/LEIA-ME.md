@@ -21,15 +21,14 @@ byte-a-byte — a adoção lá não muda resposta nenhuma.
 - **Desempate estável** em argMax/argMin/ranking: menor `tieBreak` vence;
 - **Grupos** ordenados por soma decrescente, teto default de 50 com aviso;
 - Núcleo em precisão total; arredondamento (default 2 casas) só na exibição.
-- **Conjunto vazio é INDEFINIDO, nunca zero** (desde 0.3.0). `min`, `max`, `mean`,
+- **Conjunto vazio é INDEFINIDO, nunca zero**. `min`, `max`, `mean`,
   `median`, `stdDev` e todos os percentis saem `null` com `reason: "no-records"`;
   `n` e `sum` seguem numéricos (zero registro é um fato, e a soma vazia é zero por
   definição). Na exibição, `formatStats` e `formatGrouped` trocam o bloco por um
   aviso, e `labeledPercentiles` rotula sem citar valor.
 
-  Por quê: até a 0.2.0 o bloco vazio saía com zero em todo campo, e a camada de
-  exibição o NARRAVA — *"mediana — metade dos valores é igual ou inferior a
-  R$ 0,00"*. Medido em produção no senado-br-mcp em 14/09/2026, numa consulta com
+  Por quê: um bloco vazio com zero em todo campo é NARRADO pela camada de exibição — *"mediana — metade dos valores é igual ou inferior a
+  R$ 0,00"*. Visto em produção no senado-br-mcp, numa consulta com
   ano válido e filtro que não casava nenhum registro: a resposta entregava ao
   modelo uma frase pronta, com proveniência completa, afirmando um valor que
   ninguém mediu. Zero é a resposta errada mais perigosa possível aqui — atravessa

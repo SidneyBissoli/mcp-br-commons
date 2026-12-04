@@ -22,18 +22,14 @@ byte for byte — adopting it there changes no response at all.
 - **Stable tie-break** in argMax/argMin/ranking: the smallest `tieBreak` wins;
 - **Groups** sorted by descending sum, default cap of 50 with a notice;
 - Full precision in the core; rounding (default 2 decimals) only for display.
-- **An empty set is UNDEFINED, never zero** (since 0.3.0). `min`, `max`, `mean`,
+- **An empty set is UNDEFINED, never zero**. `min`, `max`, `mean`,
   `median`, `stdDev` and every percentile come out `null` with `reason: "no-records"`;
   `n` and `sum` stay numeric (zero records is a fact, and the empty sum is zero by
   definition). For display, `formatStats` and `formatGrouped` replace the block with a
   notice, and `labeledPercentiles` labels without quoting a value.
 
-  Why: up to 0.2.0 the empty block came out with zero in every field, and the display layer
-  NARRATED it — *"mediana — metade dos valores é igual ou inferior a R$ 0,00"* ("median —
-  half of the values are equal to or below R$ 0.00"). Measured in production in
-  senado-br-mcp on 14/09/2026, in a query with a valid year and a filter that matched no
-  record: the response handed the model a ready-made sentence, with full provenance,
-  asserting a value nobody measured. Zero is the most dangerous wrong answer possible here —
+  Why: an empty block with zero in every field gets NARRATED by the display layer — *"mediana — metade dos valores é igual ou inferior a R$ 0,00"* ("median —
+  half of the values are equal to or below R$ 0.00"). Seen in production in senado-br-mcp, in a query with a valid year and a filter that matched no record: the response handed the model a ready-made sentence, with full provenance, asserting a value nobody measured. Zero is the most dangerous wrong answer possible here —
   it passes any type validation, looks like a measurement and leaves no trace. ibge and bcb
   never showed the defect, but only because their callers guarded before: the engine was the
   loaded gun. See `tests/sem-registros.test.ts`.

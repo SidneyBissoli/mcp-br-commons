@@ -38,6 +38,10 @@ Além dos pacotes, o monorepo abriga como **pastas copiáveis** (não importáve
   rate limit + Durable Object de estatísticas de uso + health/status + tool de
   exemplo com proveniência (instruções de instanciação no README
   da pasta)
+- [`templates/cloudflare-worker-container/`](templates/cloudflare-worker-container) — a
+  mesma borda para servidor que roda num Cloudflare Container (DuckDB nativo, Python):
+  landing, descoberta, Host/Origin, bearer opcional, rate limit e telemetria no Worker, `/mcp`
+  encaminhado ao contêiner (contrato do contêiner no README da pasta)
 - [`templates/pipeline-dados/`](templates/pipeline-dados) — receita R → parquet
   versionado → consulta, com `datapackage.json` (Frictionless v2), CHANGELOG de
   dataset, licença e citação (receita no README da pasta)

@@ -1,0 +1,29 @@
+{
+  "name": "mcp-template-cloudflare-worker-container",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Template de hosting Cloudflare para servidor MCP que roda num Cloudflare Container (código que não roda no isolate: DuckDB nativo, Python) — Worker de borda com landing, descoberta, Host/Origin, bearer opcional, rate limit e telemetria na frente do contêiner. Copiar esta pasta, não importar.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "^0.3.7",
+    "@sbissoli/mcp-surface": "^0.6.0",
+    "@sbissoli/mcp-telemetry": "^0.1.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
+  }
+}

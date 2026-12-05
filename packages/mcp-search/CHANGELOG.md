@@ -5,6 +5,17 @@ semver; em 0.x, superfície publicada que muda é minor (caret `^0.x` não cobre
 seguinte — cada servidor faz bump explícito). As versões anteriores a 0.7.0 estão no
 histórico do git (`git log -- packages/mcp-search`).
 
+## [0.11.0] — 2026-12-04
+
+### Adicionado
+
+- **`withinCall`** em `registerDeepResearchTools`: envolve a chamada inteira de `search`/`fetch`,
+  o handler e as duas linhas do `record`. O servidor abre ali o coletor de rede da chamada, e o
+  `record` lê a medição de obtenção ainda dentro do escopo, para levá-la à telemetria
+  (`blob11`/`double4`/`double5` do `@sbissoli/mcp-telemetry`) sem passar pela resposta. Antes, o
+  `record` rodava depois do handler, já fora do escopo, e ilo, ibge e uis contornavam com um
+  `Proxy` local sobre `registerTool`. Sem a opção, nada muda.
+
 ## [0.10.0] — 2026-12-02
 
 ### Adicionado

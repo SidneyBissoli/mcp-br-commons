@@ -128,6 +128,16 @@ export interface DeepResearchToolsOptions {
    */
   classifyError?: (message: string) => string;
   /**
+   * Envolve a chamada INTEIRA de `search`/`fetch` — o handler e as duas linhas do
+   * `record`. Existe para o servidor abrir ali o coletor de rede da chamada
+   * (`withCall`/`withUpstreamCall`): o `record` roda DEPOIS do handler e, sem isto,
+   * já fora do escopo, onde a medição de obtenção (`currentCall()?.retrieval()`)
+   * não existe mais. Com isto, o `record` do servidor lê a medição dentro do escopo
+   * e a leva à telemetria sem passar pela resposta. Até a 0.11.0, ilo, ibge e uis
+   * contornavam com um `Proxy` local sobre `registerTool`.
+   */
+  withinCall?: <T>(run: () => Promise<T>) => Promise<T>;
+  /**
    * Classe de uma EXCEÇÃO lançada por `search`/`fetch`, pelo TIPO (o
    * `classifyThrown` do servidor: `TypeError` & cia. -> `defeito`, erro da
    * origem -> a classe que ele declara). Devolver `undefined` ou `""` deixa a
@@ -239,7 +249,8 @@ export function registerDeepResearchTools(server: McpServer, opts: DeepResearchT
       args: Record<string, unknown>,
       run: () => Promise<{ result: CallToolResult; classe?: string }>,
     ) =>
-    async () => {
+    () =>
+      (opts.withinCall ?? ((run: () => Promise<CallToolResult>) => run()))(async () => {
       let result: CallToolResult;
       // A classe decidida pelo TIPO, quando há um; senão, a frase decide.
       let classePeloTipo: string | undefined;
@@ -263,7 +274,7 @@ export function registerDeepResearchTools(server: McpServer, opts: DeepResearchT
         opts.record?.("tool_error", tool, { ...forma, classe });
       }
       return result;
-    };
+    });
 
   server.registerTool(
     "search",

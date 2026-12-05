@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 em 0.x, superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte —
 cada servidor faz bump explícito).
 
+## [0.2.1] — 2026-12-04
+
+### Corrigido
+
+- **`ObtencaoMedida.anomalies`** aceita `undefined` explícito. Com `exactOptionalPropertyTypes`, o
+  `RetrievalInput` do `@sbissoli/mcp-provenance` (que admite a chave presente e indefinida) não
+  era atribuível, e o ilo precisou normalizar à mão (`anomalies ?? []`).
+
 ## [0.2.0] — 2026-12-04
 
 ### Adicionado

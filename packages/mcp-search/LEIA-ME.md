@@ -91,6 +91,7 @@ registerDeepResearchTools(server, {
   annotations: READ_ONLY,
   extendOutputSchema: comProveniencia, // acrescenta o bloco de proveniência ao schema
   record, // telemetria tool_call/tool_error, como o `handle` do servidor
+  withinCall: (run) => withCall(upstream, run), // opcional: o record roda dentro do coletor de rede
 });
 ```
 

@@ -225,6 +225,44 @@ describe("registerDeepResearchTools — chamadas", () => {
     await client.close();
   });
 
+  it("withinCall envolve handler E record: o record roda dentro do escopo do servidor", async () => {
+    // O servidor abre ali o coletor de rede; o record lê a medição de dentro dele.
+    let dentro = false;
+    const vistos: Array<[string, boolean]> = [];
+    const withinCall = async <T>(run: () => Promise<T>): Promise<T> => {
+      dentro = true;
+      try {
+        return await run();
+      } finally {
+        dentro = false;
+      }
+    };
+    const record = vi.fn((kind: string) => vistos.push([kind, dentro]));
+    const search = vi.fn(async (query: string) => {
+      vistos.push(["handler", dentro]);
+      return indice.search(query);
+    });
+    const client = await conectar(opcoes({ record, withinCall, search }));
+    await client.callTool({ name: "search", arguments: { query: "paulo" } });
+    await client.callTool({ name: "fetch", arguments: { id: "nada" } });
+    expect(vistos).toEqual([
+      ["handler", true],
+      ["tool_call", true],
+      ["tool_call", true],
+      ["tool_error", true],
+    ]);
+    expect(dentro).toBe(false);
+    await client.close();
+  });
+
+  it("sem withinCall, nada muda: o record roda como antes", async () => {
+    const record = vi.fn();
+    const client = await conectar(opcoes({ record }));
+    await client.callTool({ name: "search", arguments: { query: "paulo" } });
+    expect(record).toHaveBeenCalledWith("tool_call", "search", { params: "query", classe: "" });
+    await client.close();
+  });
+
   it("com classifyError, o erro chega classificado", async () => {
     const record = vi.fn();
     // O vocabulário é de cada servidor; o pacote só entrega a mensagem.

@@ -291,7 +291,9 @@ export function teeResposta(resposta: Response): {
 export interface ObtencaoMedida {
   requests: number;
   attempts: number;
-  anomalies?: ReadonlyArray<{ kind: string; count: number }>;
+  // `| undefined` explícito: com `exactOptionalPropertyTypes`, o `RetrievalInput` do
+  // mcp-provenance (que admite `anomalies: undefined`) não era atribuível (ilo, 04/12).
+  anomalies?: ReadonlyArray<{ kind: string; count: number }> | undefined;
 }
 
 /** O que vai nas posições fixas da linha: `blob11`, `double4`, `double5`. */

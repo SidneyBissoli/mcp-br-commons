@@ -133,4 +133,65 @@ describe("runEval", () => {
     expect(result.report!.total).toBe(1);
     expect(result.report!.top1Accuracy).toBe(1);
   });
+
+  /** Modelo novo: 400 para tool_choice forçado; com "auto", escolhe pela query. */
+  function fetchSemEscolhaForcada(pickByQuery: Record<string, string>, vistos: unknown[]): typeof fetch {
+    const escolher = fetchPicking(pickByQuery);
+    return (async (url: unknown, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { tool_choice: { type: string }; max_tokens: number };
+      vistos.push(body);
+      if (body.tool_choice.type !== "auto") {
+        return new Response(
+          JSON.stringify({
+            type: "error",
+            error: { type: "invalid_request_error", message: 'tool_choice: type "tool" and "any" are not supported for this model.' },
+          }),
+          { status: 400 },
+        );
+      }
+      return escolher(url as string, init);
+    }) as typeof fetch;
+  }
+
+  it("modelo que recusa tool_choice forçado: troca para auto e avalia todas, sem gastar retry", async () => {
+    const vistos: { tool_choice: { type: string }; max_tokens: number }[] = [];
+    const result = await runEval(
+      baseConfig({
+        maxRetries: 0,
+        fetchImpl: fetchSemEscolhaForcada(
+          { "Procure registros sobre educação.": "srv_buscar", "Detalhe o registro de código 42.": "srv_obter" },
+          vistos,
+        ),
+      }),
+    );
+    expect(result.exitCode).toBe(0);
+    expect(result.report!.total).toBe(2);
+    expect(result.report!.top1Accuracy).toBe(1);
+    // Uma recusa só: depois da troca, a 2ª fixture já sai em "auto".
+    expect(vistos.map((b) => b.tool_choice.type)).toEqual(["any", "auto", "auto"]);
+    // O pensamento conta em max_tokens: o teto não pode ser o antigo 1024.
+    expect(vistos.every((b) => b.max_tokens >= 16000)).toBe(true);
+  });
+
+  it("modelo que aceita o forçado continua em any (medição comparável às rodadas antigas)", async () => {
+    const tipos: string[] = [];
+    const escolher = fetchPicking({ "Procure registros sobre educação.": "srv_buscar", "Detalhe o registro de código 42.": "srv_obter" });
+    const fetchImpl = (async (url: unknown, init?: RequestInit) => {
+      tipos.push((JSON.parse(String(init?.body)) as { tool_choice: { type: string } }).tool_choice.type);
+      return escolher(url as string, init);
+    }) as typeof fetch;
+    const result = await runEval(baseConfig({ fetchImpl }));
+    expect(tipos).toEqual(["any", "any"]);
+  });
+
+  it("resposta sem tool no modo auto conta como erro de roteamento, não como falha de infra", async () => {
+    const fetchImpl = (async () =>
+      new Response(JSON.stringify({ content: [{ type: "text", text: "Não sei." }] }), { status: 200 })) as typeof fetch;
+    const result = await runEval(
+      baseConfig({ fixtures: [FIXTURES[0]!], fetchImpl, env: { ANTHROPIC_API_KEY: "sk-test", EVAL_TOOL_CHOICE: "auto" } }),
+    );
+    expect(result.exitCode).toBe(0);
+    expect(result.report!.total).toBe(1);
+    expect(result.report!.top1Accuracy).toBe(0);
+  });
 });

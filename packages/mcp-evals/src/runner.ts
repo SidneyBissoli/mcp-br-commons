@@ -2,7 +2,10 @@
  * Runner — dirige o eval real de seleção de tool contra a Anthropic Messages API.
  *
  * Para cada fixture, envia o catálogo inteiro como `tools` da requisição, força uma
- * chamada de tool com `tool_choice: {type: "any"}` e registra a tool escolhida. O scorer
+ * chamada de tool com `tool_choice: {type: "any"}` e registra a tool escolhida. Modelo que
+ * recusa a escolha forçada (Sonnet 5.5, Opus 5.5, Fable 5.1+: HTTP 400) passa a rodar com
+ * `{type: "auto"}` — a instrução do system prompt pede a chamada, e responder sem tool conta
+ * como erro de roteamento. `EVAL_TOOL_CHOICE=auto` força o modo livre desde o início. O scorer
  * puro (score.ts) transforma as escolhas em acurácia top-1/top-k/por-área e na decisão
  * de gate.
  *
@@ -17,7 +20,8 @@
  *   const { exitCode } = await runEval({ catalog, fixtures: FIXTURES, systemPrompt: "..." });
  *   process.exit(exitCode);
  *
- * Variáveis de ambiente (todas opcionais): EVAL_MODEL, EVAL_CONCURRENCY, EVAL_LIMIT.
+ * Variáveis de ambiente (todas opcionais): EVAL_MODEL, EVAL_CONCURRENCY, EVAL_LIMIT,
+ * EVAL_TOOL_CHOICE (any|auto).
  */
 
 import { catalogAsAnthropicTools, type AnthropicTool, type Catalog } from "./catalog.js";
@@ -36,6 +40,19 @@ import {
 const API_URL = "https://api.anthropic.com/v1/messages";
 const API_VERSION = "2023-06-01";
 const DEFAULT_MODEL = "claude-opus-4-8";
+/**
+ * Teto de saída por chamada. Nos modelos com raciocínio sempre ligado, o pensamento conta
+ * dentro de `max_tokens`: 1024 cortava a resposta antes da chamada da tool. Só o que o
+ * modelo gera é cobrado, então o teto alto não encarece a rodada.
+ */
+const MAX_TOKENS = 16000;
+
+type EscolhaDeTool = "any" | "auto";
+
+/** 400 do modelo que não aceita escolha forçada (`tool_choice` any/tool). */
+function recusaEscolhaForcada(err: { status: number; message: string }): boolean {
+  return err.status === 400 && /tool_choice/.test(err.message) && /not supported/.test(err.message);
+}
 
 export interface EvalRunnerConfig {
   catalog: Catalog;
@@ -87,13 +104,14 @@ async function callOnce(
   tools: AnthropicTool[],
   systemPrompt: string,
   fetchImpl: typeof fetch,
+  escolha: EscolhaDeTool,
 ): Promise<Prediction> {
   const body = {
     model,
-    max_tokens: 1024,
+    max_tokens: MAX_TOKENS,
     system: systemPrompt,
     tools,
-    tool_choice: { type: "any" as const },
+    tool_choice: { type: escolha },
     messages: [{ role: "user" as const, content: fixture.query }],
   };
 
@@ -147,14 +165,25 @@ async function predictOne(
   sleepImpl: (ms: number) => Promise<void>,
   maxRetries: number,
   logError: (line: string) => void,
+  estado: { escolha: EscolhaDeTool },
 ): Promise<Prediction> {
   let lastError: EvalApiError | undefined;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const escolha = estado.escolha;
     try {
-      return await callOnce(fixture, apiKey, model, tools, systemPrompt, fetchImpl);
+      return await callOnce(fixture, apiKey, model, tools, systemPrompt, fetchImpl, escolha);
     } catch (e) {
       const err = e instanceof EvalApiError ? e : new EvalApiError((e as Error).message, 0, "other", false);
       lastError = err;
+      if (escolha === "any" && recusaEscolhaForcada(err)) {
+        // Troca uma vez para a rodada inteira; a nova tentativa não gasta retry.
+        if (estado.escolha === "any") {
+          estado.escolha = "auto";
+          logError(`    ⇄ ${model} recusa tool_choice forçado; seguindo com tool_choice "auto"`);
+        }
+        attempt--;
+        continue;
+      }
       if (!err.retryable || attempt === maxRetries) throw err;
       const base = backoffMs(attempt, err.retryAfterSeconds);
       const jitter = Math.floor(Math.random() * 500);
@@ -231,6 +260,9 @@ export async function runEval(config: EvalRunnerConfig): Promise<EvalRunResult> 
   const fixtures = Number.isFinite(limit) && limit > 0 ? config.fixtures.slice(0, limit) : config.fixtures;
 
   const tools = catalogAsAnthropicTools(config.catalog);
+  const escolhaInicial: EscolhaDeTool =
+    env.EVAL_TOOL_CHOICE === "auto" ? "auto" : "any";
+  const estado = { escolha: escolhaInicial };
   log(`Rodando ${fixtures.length} fixtures contra ${tools.length} tools (modelo ${model}, concorrência ${concurrency})...`);
 
   // Depois de uma falha fatal de infra (auth/billing), toda fixture restante bateria na
@@ -246,7 +278,7 @@ export async function runEval(config: EvalRunnerConfig): Promise<EvalRunResult> 
     }
     try {
       predictions.push(
-        await predictOne(f, apiKey, model, tools, config.systemPrompt, fetchImpl, sleepImpl, maxRetries, logError),
+        await predictOne(f, apiKey, model, tools, config.systemPrompt, fetchImpl, sleepImpl, maxRetries, logError, estado),
       );
     } catch (e) {
       const err = e instanceof EvalApiError ? e : new EvalApiError((e as Error).message, 0, "other", false);
@@ -270,6 +302,8 @@ export async function runEval(config: EvalRunnerConfig): Promise<EvalRunResult> 
   };
   const formatted = formatReport(items, errors, model, gateOptions);
   for (const line of formatted.lines) log(line);
+  const semTool = predictions.filter((p) => p.predictedTools.length === 0).length;
+  log(`  tool_choice: ${estado.escolha}${estado.escolha !== escolhaInicial ? " (o modelo recusou a escolha forçada)" : ""} · respostas sem tool: ${semTool}`);
 
   return {
     exitCode: formatted.exitCode,

@@ -23,7 +23,7 @@ Messages API) só é necessária quando você quer o número de acurácia em si.
 | `score` | **Scorer puro.** top-1 / top-k / por-área + gate parametrizável (`evaluateGate`, limiares padrão 85%/90%). |
 | `retry` | Classificação de erro da API (transitório × fatal) + backoff com Retry-After. Dropout de infra nunca é pontuado como escolha errada. |
 | `report` | Formatação pura do relatório (linhas + exit code): cobertura, acurácias, erros por kind, gate — marcado PRELIMINAR quando a rodada é incompleta. |
-| `runner` | `runEval(config)`: manda cada fixture + o catálogo inteiro à Messages API com `tool_choice: any`, com concorrência limitada, retry e curto-circuito em falha fatal (auth/billing). Sem `ANTHROPIC_API_KEY`, imprime instruções e devolve exit 0 — nunca quebra CI. `fetch` puro, sem SDK. |
+| `runner` | `runEval(config)`: manda cada fixture + o catálogo inteiro à Messages API com `tool_choice: any` (ou `auto` desde a primeira recusa, nos modelos que não aceitam escolha forçada: Sonnet 5.5, Opus 5.5, Fable 5.1+), com concorrência limitada, retry e curto-circuito em falha fatal (auth/billing). Sem `ANTHROPIC_API_KEY`, imprime instruções e devolve exit 0 — nunca quebra CI. `fetch` puro, sem SDK. |
 
 ## Instanciando num projeto
 
@@ -92,7 +92,7 @@ process.exit(exitCode);
 ```
 
 Variáveis de ambiente do runner (opcionais): `EVAL_MODEL` (padrão `claude-opus-4-8`),
-`EVAL_CONCURRENCY` (padrão 4), `EVAL_LIMIT` (smoke com as N primeiras fixtures).
+`EVAL_CONCURRENCY` (padrão 4), `EVAL_LIMIT` (smoke com as N primeiras fixtures), `EVAL_TOOL_CHOICE=auto` (começa na escolha livre; resposta sem tool conta como erro de roteamento).
 
 ## Gate
 

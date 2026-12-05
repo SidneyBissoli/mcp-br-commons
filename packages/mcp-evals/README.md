@@ -25,7 +25,7 @@ Anthropic Messages API) is only needed when you want the accuracy number itself.
 | `score` | **Pure scorer.** top-1 / top-k / per-area + configurable gate (`evaluateGate`, default thresholds 85%/90%). |
 | `retry` | API error classification (transient × fatal) + backoff honouring Retry-After. An infrastructure dropout is never scored as a wrong choice. |
 | `report` | Pure report formatting (lines + exit code): coverage, accuracies, errors by kind, gate — marked PRELIMINARY when the run is incomplete. |
-| `runner` | `runEval(config)`: sends each fixture + the whole catalogue to the Messages API with `tool_choice: any`, with bounded concurrency, retry and a short-circuit on fatal failure (auth/billing). Without `ANTHROPIC_API_KEY` it prints instructions and returns exit 0 — it never breaks CI. Plain `fetch`, no SDK. |
+| `runner` | `runEval(config)`: sends each fixture + the whole catalogue to the Messages API with `tool_choice: any` (or `auto` from the first refusal, on models that reject forced tool choice: Sonnet 5.5, Opus 5.5, Fable 5.1+), with bounded concurrency, retry and a short-circuit on fatal failure (auth/billing). Without `ANTHROPIC_API_KEY` it prints instructions and returns exit 0 — it never breaks CI. Plain `fetch`, no SDK. |
 
 ## Instantiating it in a project
 
@@ -95,7 +95,7 @@ process.exit(exitCode);
 ```
 
 Runner environment variables (optional): `EVAL_MODEL` (default `claude-opus-4-8`),
-`EVAL_CONCURRENCY` (default 4), `EVAL_LIMIT` (smoke run with the first N fixtures).
+`EVAL_CONCURRENCY` (default 4), `EVAL_LIMIT` (smoke run with the first N fixtures), `EVAL_TOOL_CHOICE=auto` (start in free choice; an answer without a tool counts as a routing miss).
 
 ## Gate
 

@@ -3,6 +3,20 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões seguem
 semver; em 0.x, superfície publicada que muda é minor.
 
+## [0.4.1] — 2026-12-05
+
+### Corrigido
+
+- Seleção de tool com os modelos novos: Sonnet 5.5, Opus 5.5 e Fable 5.1+ recusam
+  `tool_choice` forçado (`any`/`tool`) com HTTP 400, e a rodada saía com 0/24 avaliadas
+  (medido no sih-br-mcp em 05/12/2026). O runner começa em `any` e, na primeira recusa, segue a
+  rodada inteira em `auto` (a nova tentativa não gasta retry); o relatório diz com qual
+  `tool_choice` a rodada terminou e quantas respostas vieram sem tool — no modo livre,
+  responder sem tool conta como erro de roteamento. Modelo que aceita o forçado segue em `any`,
+  comparável às rodadas antigas. `EVAL_TOOL_CHOICE=auto` começa no modo livre.
+- `max_tokens` de 1024 para 16000: nos modelos com raciocínio sempre ligado, o pensamento
+  conta dentro do teto e 1024 podia cortar a resposta antes da chamada. Só o gerado é cobrado.
+
 ## [0.4.0] — 2026-12-02
 
 ### Adicionado

@@ -16,7 +16,7 @@
   "dependencies": {
     "@cloudflare/containers": "^0.3.7",
     "@sbissoli/mcp-surface": "^0.6.0",
-    "@sbissoli/mcp-telemetry": "^0.1.1"
+    "@sbissoli/mcp-telemetry": "^0.2.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261129.1",

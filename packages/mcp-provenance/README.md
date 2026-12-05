@@ -45,11 +45,16 @@ return prov.result(shapedData, p, { mode: "detailed" }); // full canonical block
 visible to the model), namespaced `_meta` (audit/UI, zero tokens) and a compact text footer
 for text-only clients.
 
-### Origin diagnosis (`retrieval`, contract v1.1)
+### Origin diagnosis (`retrieval`, contract 1.x only)
 
-How the data was obtained, so that the agent explains an unstable value instead of inventing
-certainty. It is the 7th key of `concise` mode (after `retrieved_at`) and enters the
-canonical block after `served_from_cache`. **Only what was measured**: a server that does not
+How the data was obtained: trips to the origin, attempts, anomalies overcome. **Contract 2.0
+does not emit it** — not in `concise`, not in `detailed`, not in the footer: a value that
+arrives after a retry is the same value, so the answer carries provenance, and the retrieval
+diagnosis goes to the server's telemetry (`colunasDeObtencao` in
+[`@sbissoli/mcp-telemetry`](https://www.npmjs.com/package/@sbissoli/mcp-telemetry)). Servers
+keep passing `retrieval` as input; 2.0 ignores it. In the 1.x line it is the 7th key of
+`concise` mode (after `retrieved_at`) and enters the canonical block after
+`served_from_cache`. **Only what was measured**: a server that does not
 instrument its trips to the origin omits the field and it comes out `null` — never an
 invented `{attempts: 1}`.
 
@@ -68,11 +73,11 @@ const p = prov.from(SENADO_LEGIS, {
 
 `unstable` is derived by the library (`attempts > requests` or any anomaly); `anomalies` is
 summed per class and ordered by the vocabulary, so the collection order does not change the
-bytes. In the footer, a line for the reader appears **only when unstable**: *"Obtenção
+bytes. In the 1.x footer, a line for the reader appears **only when unstable**: *"Obtenção
 instável: 5 tentativas para 3 consultas à origem (2 tempos de resposta esgotados)."* ("Unstable
 retrieval: 5 attempts for 3 queries to the origin (2 timeouts)."). Full semantics in
 [`docs/contrato-proveniencia-v1.md`](docs/contrato-proveniencia-v1.md) §3; compatibility rule
-of the 1.x line in §8.
+of the 1.x line and the 2.0 rollout in §8.
 
 ### The tool's `outputSchema`: import it, don't transcribe it
 

@@ -64,6 +64,33 @@ client's branch is untouched (tested).
 - Two caps: an SSE event over `MAX_EVENTO_BYTES` (64 KiB) is dropped unparsed; at most
   `MAX_DESFECHOS` (64) responses per body.
 
+## Retrieval diagnosis (`colunasDeObtencao`)
+
+How hard the origin was to reach — trips, attempts, anomalies overcome — is for whoever
+maintains the server, not for the end user: a value that arrives after a retry is the same
+value. Contract 2.0 of `@sbissoli/mcp-provenance` keeps it out of the answer; it goes here,
+in **fixed positions** of the tool-call row, the same in every portfolio server:
+
+| Column | Content |
+|---|---|
+| `blob11` | anomalies overcome, `"http_5xx:2,timeout:1"` in vocabulary order; `""` when none |
+| `double4` | distinct trips to the origin |
+| `double5` | attempts added up, retries included |
+
+```ts
+import { colunasDeObtencao } from "@sbissoli/mcp-telemetry";
+
+const o = colunasDeObtencao(call.retrieval()); // the mcp-upstream count of this call, or null
+analytics.writeDataPoint({
+  indexes: [tool],
+  blobs: [/* blob1..blob10 as before */, o.anomalias],
+  doubles: [isError ? 1 : 0, 0, 0, o.idas, o.tentativas], // double2/3: cache, 0 where unused
+});
+```
+
+A call that did not reach the origin (cache, bundled data) writes `""`, 0, 0 — "not
+measured", never an invented 1/1.
+
 ## Glossary
 
 | Name | Meaning |
@@ -76,6 +103,7 @@ client's branch is untouched (tested).
 | `resolveDesfecho` | outcome of one request message, falling back to HTTP |
 | `teeResposta` | splits a Response body: client branch + reading branch |
 | `prazoMs` | deadline in milliseconds |
+| `colunasDeObtencao` | retrieval diagnosis → fixed telemetry columns (`anomalias`, `idas` = trips, `tentativas` = attempts) |
 
 ## License
 

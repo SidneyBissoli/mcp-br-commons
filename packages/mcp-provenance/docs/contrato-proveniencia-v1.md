@@ -1,9 +1,9 @@
-# Contrato de proveniência do portfólio — linha 1.x (vigente: v1.3)
+# Contrato de proveniência do portfólio — linha 1.x e 2.0 (vigente: v2.0)
 
 | Campo | Valor |
 |:--|:--|
-| Status | VIGENTE — v1.3 implementada por `@sbissoli/mcp-provenance` ≥ 0.4.0, que emite 1.1 por padrão e 1.2 ou 1.3 quando o servidor escolhe (`contractVersion`); v1.2 = 0.3.x, v1.1 = 0.2.x, v1.0 = 0.1.x |
-| Histórico | v1.0 (ago/2026): piso legal, 6 chaves no `concise` · v1.1 (26/09/2026): campo `retrieval` — diagnóstico de origem — 7ª chave do `concise`; regra de compatibilidade (§8) · **v1.2 (06/10/2026): `field_sources` no `concise`, só quando a resposta funde sub-fontes; `served_from_cache` por sub-fonte; regra do instante mais antigo escrita (§3); rollout em dois tempos (§8)** · **v1.3 (08/10/2026): `notices`, `derived`/`derivation_note` e `revision` no `concise`, cada uma só quando há o que dizer; `revision` com vocabulário fechado (§3); rodapé com uma linha por exceção (§6)** |
+| Status | VIGENTE — v2.0 implementada por `@sbissoli/mcp-provenance` ≥ 0.5.0 (sem `retrieval` no fio, §8), que emite 1.1 por padrão e 1.2, 1.3 ou 2.0 quando o servidor escolhe (`contractVersion`); v1.3 = 0.4.x, v1.2 = 0.3.x, v1.1 = 0.2.x, v1.0 = 0.1.x |
+| Histórico | v1.0 (ago/2026): piso legal, 6 chaves no `concise` · v1.1 (26/09/2026): campo `retrieval` — diagnóstico de origem — 7ª chave do `concise`; regra de compatibilidade (§8) · **v1.2 (06/10/2026): `field_sources` no `concise`, só quando a resposta funde sub-fontes; `served_from_cache` por sub-fonte; regra do instante mais antigo escrita (§3); rollout em dois tempos (§8)** · **v1.3 (08/10/2026): `notices`, `derived`/`derivation_note` e `revision` no `concise`, cada uma só quando há o que dizer; `revision` com vocabulário fechado (§3); rodapé com uma linha por exceção (§6)** · **v2.0 (04/12/2026): `retrieval` sai do `concise`, do `detailed` e do rodapé — diagnóstico de obtenção vai à telemetria; schemas sem exigir `retrieval`; rollout em dois tempos (§8)** |
 | Origem | Promoção do contrato v0.1 do ilostat (`ilostat/docs/03-contrato-proveniencia.md`) + envelope nível-1 do senado-br-mcp-cloudflare (`src/utils/provenance.ts`) |
 | Escopo | Toda resposta de toda ferramenta de todo servidor do portfólio (adoção nas Fases 1–4) |
 | Decisões de base | Decisão 5 da Fase 0 (modos `concise`/`detailed`, princípio de linguagem) |
@@ -89,7 +89,11 @@ Invariantes validados server-side (zod + `assertSemantics`), antes de responder:
 `retrieval.attempts >= retrieval.requests`, ambos ≥ 1, `anomalies[].kind` no vocabulário
 fechado; `revision.status` no vocabulário fechado.
 
-### Semântica de `retrieval` (v1.1)
+### Semântica de `retrieval` (v1.1; fora do fio desde a 2.0)
+
+> **Na 2.0 este campo não sai na resposta** (§8, "O que a 2.0 mudou"): o diagnóstico de
+> obtenção é do construtor e vai à telemetria. A semântica abaixo segue valendo para a
+> ENTRADA (o servidor continua medindo e passando) e para o fio da linha 1.x.
 
 **Pergunta que responde:** *como* este dado foi obtido da origem — para que o agente
 explique um dado instável em vez de inventar certeza. Sem o campo, um sucesso obtido na
@@ -358,9 +362,31 @@ duas regras:
 - **Mesmo rollout em dois tempos**, sem medir conectores: o tempo 2 é um prazo fixo depois
   de o tempo 1 estar no ar (com pouco uso, não há o que medir).
 
+### O que a 2.0 mudou (04/12/2026)
+
+A única major da linha, porque **remove**: `retrieval` sai do `concise`, do `detailed` e da
+linha "Obtenção instável" do rodapé. Decisão do dono: a resposta ao usuário leva
+**proveniência** — de onde cada parte veio, quando, como conferir —; a dificuldade de
+obtenção é informação de quem mantém o servidor. O dado que chega depois de uma repetição é
+o mesmo; avisar o leitor só gera desconfiança sem motivo. Medido no geosgb (04/12/2026,
+Sonnet, 9 respostas com a origem falhando na 1ª tentativa): o agente avisava a oscilação em
+9/9 e dizia "erro HTTP 5xx" em 8/9 — e o Claude Code entrega ao modelo o
+`structuredContent`, não o rodapé, então o código do vocabulário era o que ele lia.
+
+- **A entrada não muda.** O servidor continua medindo (`call.retrieval()` do
+  `@sbissoli/mcp-upstream`) e passando `retrieval`; a 2.0 o ignora no fio. A mesma medição
+  vai à telemetria pelas colunas fixas `blob11`/`double4`/`double5`.
+- **Rollout em dois tempos, como na 1.2.** Conector que guardou o `outputSchema` antigo
+  EXIGE `retrieval` e recusaria toda resposta sem ela. (1) O servidor sobe a lib 0.5.0 e
+  continua na versão que emite: o schema passa a declarar `retrieval` sem exigir, o fio não
+  muda. (2) Depois de um prazo fixo com o tempo 1 no ar, liga `contractVersion: "2.0"`.
+- **A linha 1.x segue byte-idêntica.** Quem emite 1.1/1.2/1.3 não muda um byte ao subir a
+  lib (concise, detailed e rodapé).
+
 | Versão | Lib | Mudança |
 |:--|:--|:--|
 | 1.0 | 0.1.x | Contrato inicial: piso legal, modos `concise` (6 chaves)/`detailed`, três canais |
 | 1.1 | 0.2.x | `retrieval` (diagnóstico de origem) como 7ª chave do `concise` e no bloco canônico após `served_from_cache`; `contract_version: "1.1"`; esta seção; JSON Schema e zod das projeções publicados pelo pacote para o `outputSchema` |
 | 1.2 | 0.3.x | `field_sources` como 8ª chave do `concise`, presente só com fusão de sub-fontes; `served_from_cache` por sub-fonte; regra do `retrieved_at` mais antigo escrita (§3) e cobrada quando há `field_sources`; `contractVersion` no contexto (default 1.1); schemas aceitam 1.1 e 1.2; exceção ao `null` e rollout em dois tempos (acima) |
+| 2.0 | 0.5.x | **Remove** `retrieval` do `concise`, do `detailed` e do rodapé (decisão do dono, 04/12/2026): o diagnóstico de obtenção vai à telemetria (`colunasDeObtencao` do `@sbissoli/mcp-telemetry` 0.2.0). Schemas: `retrieval` declarada e não exigida, aceitam 1.1, 1.2, 1.3 e 2.0; rollout em dois tempos (acima) |
 | 1.3 | 0.4.x | `notices`, `derived`/`derivation_note` e `revision` no `concise`, cada uma só quando há o que dizer; `revision` (`current`/`provisional`/`final`) no canônico e no `detailed`; linhas de exceção no rodapé; regra do mais antigo cobrada da 1.2 em diante; schemas aceitam 1.1, 1.2 e 1.3 |

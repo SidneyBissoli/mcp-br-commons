@@ -27,8 +27,14 @@ import { z } from "zod";
  * `served_from_cache` por sub-fonte; 1.2 → 1.3: `notices`, `derived`, `derivation_note` e
  * `revision` no concise, `revision` no detailed — todas só presentes quando há o que
  * dizer, ver §8).
+ *
+ * 2.0 (04/12/2026, decisão do dono): a única major até aqui, porque REMOVE. `retrieval` sai do
+ * fio (concise, detailed e rodapé): a dificuldade de obtenção é do construtor, não do usuário —
+ * vai para a telemetria do servidor (`@sbissoli/mcp-telemetry`, `colunasDeObtencao`). O dado
+ * que chega depois de uma repetição é o mesmo; avisar o leitor só gerava desconfiança e vazava
+ * jargão ("erro HTTP 5xx"). O servidor continua passando `retrieval` na entrada; a 2.0 o ignora.
  */
-export const CONTRACT_VERSIONS = ["1.1", "1.2", "1.3"] as const;
+export const CONTRACT_VERSIONS = ["1.1", "1.2", "1.3", "2.0"] as const;
 
 export type ContractVersion = (typeof CONTRACT_VERSIONS)[number];
 
@@ -40,7 +46,7 @@ export type ContractVersion = (typeof CONTRACT_VERSIONS)[number];
 export const CONTRACT_VERSION: ContractVersion = "1.1";
 
 /** A versão mais nova que esta lib sabe emitir. */
-export const LATEST_CONTRACT_VERSION: ContractVersion = "1.3";
+export const LATEST_CONTRACT_VERSION: ContractVersion = "2.0";
 
 /**
  * `v` é `min` ou mais nova. Toda regra "a partir da 1.x" passa por aqui: igualdade

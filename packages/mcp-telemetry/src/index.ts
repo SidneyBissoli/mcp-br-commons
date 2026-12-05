@@ -272,3 +272,67 @@ export function teeResposta(resposta: Response): {
   const [cliente, leitura] = resposta.body.tee();
   return { paraCliente: new Response(cliente, resposta), paraLeitura: leitura };
 }
+
+/**
+ * O DIAGNÓSTICO DE OBTENÇÃO, desde 0.2.0. Até o contrato de proveniência 1.x ele ia na
+ * resposta (`provenance.retrieval`); o contrato 2.0 (`@sbissoli/mcp-provenance` 0.5.0) o
+ * tirou de lá por decisão do dono (04/12/2026): o dado que chega depois de uma repetição é o
+ * mesmo, e quem precisa saber que a origem oscilou é quem mantém o servidor. Vem para cá.
+ *
+ * POSIÇÕES FIXAS na linha da chamada de tool, iguais em todo servidor do portfólio:
+ * `blob11` = anomalias superadas (`"http_5xx:2,timeout:1"`, na ordem do vocabulário; `""`
+ * quando nenhuma), `double4` = idas à origem, `double5` = tentativas somadas. Servidor que
+ * não usa `double2`/`double3` (cache, só o senado hoje) grava 0 nelas. Chamada que não foi à
+ * origem (cache, dado empacotado) grava `""`, 0, 0 — "não mediu", nunca 1/1 inventado.
+ *
+ * O tipo de entrada é estrutural (o `RetrievalInput` do mcp-upstream ou o bloco da
+ * proveniência servem), para este pacote não depender de nenhum irmão.
+ */
+export interface ObtencaoMedida {
+  requests: number;
+  attempts: number;
+  anomalies?: ReadonlyArray<{ kind: string; count: number }>;
+}
+
+/** O que vai nas posições fixas da linha: `blob11`, `double4`, `double5`. */
+export interface ColunasDeObtencao {
+  /** `blob11`: `"classe:n,classe:n"` na ordem do vocabulário; `""` sem anomalia ou sem medição. */
+  anomalias: string;
+  /** `double4`: idas distintas à origem; 0 quando a chamada não foi à origem. */
+  idas: number;
+  /** `double5`: tentativas somadas, repetições incluídas; 0 quando a chamada não foi à origem. */
+  tentativas: number;
+}
+
+/**
+ * Ordem do vocabulário fechado de anomalias do contrato de proveniência (cópia; o teste
+ * deste pacote a compara com a do `@sbissoli/mcp-provenance`). Classe fora dela vai ao fim,
+ * em ordem alfabética — nunca se perde.
+ */
+export const ORDEM_DAS_ANOMALIAS = [
+  "timeout",
+  "network",
+  "http_4xx",
+  "http_5xx",
+  "rate_limited",
+  "malformed_body",
+] as const;
+
+/** Converte a medição da chamada nas colunas fixas da telemetria. Nunca lança. */
+export function colunasDeObtencao(r: ObtencaoMedida | null | undefined): ColunasDeObtencao {
+  if (!r || !(r.requests > 0)) return { anomalias: "", idas: 0, tentativas: 0 };
+  const soma = new Map<string, number>();
+  for (const a of r.anomalies ?? []) {
+    if (a && typeof a.kind === "string" && a.count > 0) soma.set(a.kind, (soma.get(a.kind) ?? 0) + a.count);
+  }
+  const conhecidas: readonly string[] = ORDEM_DAS_ANOMALIAS;
+  const ordem = [
+    ...conhecidas.filter((k) => soma.has(k)),
+    ...[...soma.keys()].filter((k) => !conhecidas.includes(k)).sort(),
+  ];
+  return {
+    anomalias: ordem.map((k) => `${k}:${soma.get(k)}`).join(","),
+    idas: r.requests,
+    tentativas: Math.max(r.attempts, r.requests),
+  };
+}

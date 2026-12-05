@@ -5,6 +5,31 @@ seguem semver; a versão do **contrato** (`contract_version`) é outra numeraç�
 em `docs/contrato-proveniencia-v1.md` §8. Este arquivo nasceu na 0.2.0; as entradas
 anteriores foram reconstruídas do histórico do repositório.
 
+## [0.5.0] — 2026-12-04 — contrato v2.0
+
+Superfície publicada muda → minor. **`^0.4.0` não cobre esta versão**: bump explícito em
+cada servidor. **O fio NÃO muda** ao subir: quem emite 1.1, 1.2 ou 1.3 segue com os mesmos
+bytes no `concise`, no `detailed` e no rodapé.
+
+### Adicionado
+
+- **Contrato 2.0** (`contractVersion: "2.0"`, opt-in; `LATEST_CONTRACT_VERSION` = `"2.0"`):
+  `retrieval` sai do `concise`, do `detailed` e da linha "Obtenção instável" do rodapé.
+  Decisão do dono: a resposta ao usuário leva proveniência; a dificuldade de obtenção é do
+  construtor e vai à telemetria (`colunasDeObtencao`, `@sbissoli/mcp-telemetry` 0.2.0). A
+  entrada não muda: o servidor segue passando `retrieval`, que a 2.0 ignora. Medido no
+  geosgb antes da decisão: com o bloco na resposta, o agente avisava a oscilação em 9/9
+  respostas e dizia "erro HTTP 5xx" em 8/9.
+
+### Mudado
+
+- **Schemas publicados: `retrieval` declarada e NÃO exigida** (`CONCISE_BLOCK_JSON_SCHEMA`,
+  `DETAILED_BLOCK_JSON_SCHEMA`, `ConciseBlockSchema`, `DetailedBlockSchema`), na mesma
+  posição. É o tempo 1 do rollout (§8): o servidor sobe a lib, o `outputSchema` deixa de
+  exigir a chave, o fio não muda; depois de um prazo, liga a 2.0.
+- A descrição do bloco `concise` no JSON Schema deixa de citar "diagnóstico de origem"
+  (o `outputSchema` dos servidores muda de bytes ao subir a lib — trava de superfície nova).
+
 ## [0.4.0] — 2026-10-08 — contrato v1.3
 
 Superfície publicada muda → minor. **`^0.3.0` não cobre esta versão**: bump explícito em

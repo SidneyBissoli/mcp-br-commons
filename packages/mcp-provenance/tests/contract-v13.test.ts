@@ -42,9 +42,9 @@ const completa: ProvenanceInput = {
 };
 
 describe("primeiro tempo da 1.3: subir o pacote não muda um byte do fio 1.1 nem do 1.2", () => {
-  it("o default continua 1.1; a 1.3 é a mais nova e é opt-in", () => {
+  it("o default continua 1.1; a 1.3 é opt-in (desde a lib 0.5.0 a mais nova é a 2.0)", () => {
     expect(CONTRACT_VERSION).toBe("1.1");
-    expect(LATEST_CONTRACT_VERSION).toBe("1.3");
+    expect(LATEST_CONTRACT_VERSION).toBe("2.0");
   });
 
   it("1.1 e 1.2 ignoram notices/derived/revision no concise e não ganham revision no detailed", () => {

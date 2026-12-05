@@ -4,6 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 semver; em 0.x, superfície publicada que muda é minor (caret `^0.x` não cobre o minor
 seguinte — cada servidor faz bump explícito).
 
+## [0.5.3] — 2026-12-04
+
+### Mudado
+
+- Faixa de `@sbissoli/mcp-provenance` alargada para incluir `^0.5.0` (contrato 2.0). Só
+  tipos e o vocabulário de anomalias vêm de lá, e não mudaram; sem isto, um servidor na
+  provenance 0.5.0 instalaria uma segunda cópia (0.4.x) embaixo do upstream. A contagem
+  (`call.retrieval()`) não muda: na 2.0 ela vai à telemetria (`colunasDeObtencao` do
+  `@sbissoli/mcp-telemetry` 0.2.0) em vez de à resposta.
+
 ## [0.5.2] — 2026-11-16
 
 Patch: o único comportamento que muda é o veredito de um erro que na 0.5.1 saía

@@ -55,6 +55,9 @@ export interface ProvenanceContextOptions {
    * depois que os clientes renovaram o `outputSchema` (§8, rollout em dois tempos).
    * "1.3" acrescenta ao concise `notices`, `derived`/`derivation_note` e `revision`, e ao
    * rodapé uma linha por exceção — tudo só quando há o que dizer; mesmo rito.
+   * "2.0" (lib 0.5.0) TIRA `retrieval` do concise, do detailed e do rodapé: o diagnóstico de
+   * obtenção vai à telemetria. Ligar no tempo 2, depois de o servidor estar no ar com a 0.5.0
+   * (schemas em que `retrieval` não é exigida) — conector com schema antigo exige a chave.
    */
   contractVersion?: ContractVersion;
 }

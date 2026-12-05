@@ -40,7 +40,10 @@ export function provenanceFooter(
     lines.push(parts.join(" · "));
     const license = conciseLicense(p.license);
     if (license) lines.push(`${locale.licenseLabel}: ${license.endsWith(".") ? license : `${license}.`}`);
-    if (p.retrieval?.unstable && locale.retrievalNotice) lines.push(locale.retrievalNotice(p.retrieval));
+    // A linha de obtenção é da linha 1.x; a 2.0 não fala de obtenção ao leitor.
+    if (!contractAtLeast(p.contract_version, "2.0") && p.retrieval?.unstable && locale.retrievalNotice) {
+      lines.push(locale.retrievalNotice(p.retrieval));
+    }
     if (contractAtLeast(p.contract_version, "1.3")) {
       if (p.revision?.status === "provisional" && locale.provisionalNotice) {
         lines.push(locale.provisionalNotice(p.revision.note));

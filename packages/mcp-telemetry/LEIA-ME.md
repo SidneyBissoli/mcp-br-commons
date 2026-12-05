@@ -61,6 +61,34 @@ cliente fica intacto (testado).
 - Dois tetos: evento SSE acima de `MAX_EVENTO_BYTES` (64 KiB) é descartado sem parsear; no
   máximo `MAX_DESFECHOS` (64) respostas por corpo.
 
+## Diagnóstico de obtenção (`colunasDeObtencao`)
+
+Com que dificuldade a origem foi alcançada — idas, tentativas, anomalias superadas — é
+informação de quem mantém o servidor, não do usuário: o dado que chega depois de uma
+repetição é o mesmo. O contrato 2.0 do `@sbissoli/mcp-provenance` a deixa fora da resposta;
+ela vem para cá, em **posições fixas** da linha da chamada de tool, iguais em todo servidor
+do portfólio:
+
+| Coluna | Conteúdo |
+|---|---|
+| `blob11` | anomalias superadas, `"http_5xx:2,timeout:1"` na ordem do vocabulário; `""` quando nenhuma |
+| `double4` | idas distintas à origem |
+| `double5` | tentativas somadas, repetições incluídas |
+
+```ts
+import { colunasDeObtencao } from "@sbissoli/mcp-telemetry";
+
+const o = colunasDeObtencao(call.retrieval()); // a contagem do mcp-upstream nesta chamada, ou null
+analytics.writeDataPoint({
+  indexes: [tool],
+  blobs: [/* blob1..blob10 como antes */, o.anomalias],
+  doubles: [isError ? 1 : 0, 0, 0, o.idas, o.tentativas], // double2/3: cache, 0 onde não se usa
+});
+```
+
+Chamada que não foi à origem (cache, dado empacotado) grava `""`, 0, 0 — "não mediu",
+nunca 1/1 inventado.
+
 ## Licença
 
 MIT

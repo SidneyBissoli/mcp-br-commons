@@ -4,6 +4,19 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 em 0.x, superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte —
 cada servidor faz bump explícito).
 
+## [0.2.0] — 2026-12-04
+
+### Adicionado
+
+- **`colunasDeObtencao`** (+ `ObtencaoMedida`, `ColunasDeObtencao`, `ORDEM_DAS_ANOMALIAS`):
+  o diagnóstico de obtenção de uma chamada — idas à origem, tentativas, anomalias superadas
+  — nas posições fixas da linha de telemetria, iguais em todo servidor do portfólio:
+  `blob11` = anomalias (`"http_5xx:2,timeout:1"`, ordem do vocabulário), `double4` = idas,
+  `double5` = tentativas. É para onde ele vai quando o servidor liga o contrato de
+  proveniência 2.0 (`@sbissoli/mcp-provenance` 0.5.0), que o tirou da resposta. Chamada
+  sem ida à origem grava `""`, 0, 0 (não medido). Tipo de entrada estrutural: o pacote
+  segue sem depender de irmão.
+
 ## [0.1.1] — 2026-12-02
 
 ### Interno

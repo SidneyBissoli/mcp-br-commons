@@ -48,7 +48,8 @@ export interface ConciseBlock {
   source_url: string;
   data_vintage: string | null;
   retrieved_at: string;
-  retrieval: Retrieval | null;
+  /** 1.x: sempre presente (`null` = não medido). 2.0: ausente — foi para a telemetria. */
+  retrieval?: Retrieval | null;
   citation: string;
   license: string | null;
   field_sources?: RenderedFieldSource[];
@@ -92,13 +93,18 @@ function renderFieldSource(fs: FieldSource, version: ContractVersion): RenderedF
   return out;
 }
 
+/** `retrieval` no fio só na linha 1.x; a 2.0 o tirou (diagnóstico é telemetria, não resposta). */
+function retrievalNoFio(p: CanonicalProvenance): { retrieval?: Retrieval | null } {
+  return contractAtLeast(p.contract_version, "2.0") ? {} : { retrieval: renderRetrieval(p.retrieval) };
+}
+
 export function renderConcise(p: CanonicalProvenance): ConciseBlock {
   const block: ConciseBlock = {
     source: p.source.name,
     source_url: p.source_url,
     data_vintage: p.data_vintage,
     retrieved_at: p.retrieved_at,
-    retrieval: renderRetrieval(p.retrieval),
+    ...retrievalNoFio(p),
     citation: p.citation,
     license: conciseLicense(p.license),
   };
@@ -143,7 +149,8 @@ export interface DetailedBlock {
   derived: boolean;
   derivation_note: string | null;
   served_from_cache: boolean | null;
-  retrieval: Retrieval | null;
+  /** 1.x: sempre presente (`null` = não medido). 2.0: ausente. */
+  retrieval?: Retrieval | null;
   field_sources: RenderedFieldSource[] | null;
   /** v1.3 em diante: sempre presente, `null` quando não se sabe. Antes da 1.3, ausente. */
   revision?: Revision | null;
@@ -176,7 +183,7 @@ export function renderDetailed(p: CanonicalProvenance): DetailedBlock {
     derived: p.derived,
     derivation_note: p.derivation_note,
     served_from_cache: p.served_from_cache,
-    retrieval: renderRetrieval(p.retrieval),
+    ...retrievalNoFio(p),
     field_sources: p.field_sources ? p.field_sources.map((fs) => renderFieldSource(fs, p.contract_version)) : null,
   };
   if (contractAtLeast(p.contract_version, "1.3")) block.revision = p.revision ? renderRevision(p.revision) : null;

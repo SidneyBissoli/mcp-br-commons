@@ -45,11 +45,16 @@ return prov.result(shapedData, p, { mode: "detailed" }); // bloco canônico comp
 visível ao modelo), `_meta` namespaced (auditoria/UI, zero tokens) e rodapé de texto
 compacto para clientes text-only.
 
-### Diagnóstico de origem (`retrieval`, contrato v1.1)
+### Diagnóstico de origem (`retrieval`, só na linha 1.x do contrato)
 
-Como o dado foi obtido, para que o agente explique um dado instável em vez de inventar
-certeza. É a 7ª chave do modo `concise` (depois de `retrieved_at`) e entra no bloco
-canônico depois de `served_from_cache`. **Só o que foi medido**: servidor que não
+Como o dado foi obtido: idas à origem, tentativas, anomalias superadas. **O contrato 2.0 não
+o emite** — nem no `concise`, nem no `detailed`, nem no rodapé: o dado que chega depois de
+uma repetição é o mesmo, então a resposta leva a proveniência, e o diagnóstico de obtenção
+vai à telemetria do servidor (`colunasDeObtencao` do
+[`@sbissoli/mcp-telemetry`](https://www.npmjs.com/package/@sbissoli/mcp-telemetry)). O
+servidor continua passando `retrieval` na entrada; a 2.0 o ignora. Na linha 1.x, é a 7ª
+chave do modo `concise` (depois de `retrieved_at`) e entra no bloco canônico depois de
+`served_from_cache`. **Só o que foi medido**: servidor que não
 instrumenta suas idas à origem omite o campo e ele sai `null` — nunca `{attempts: 1}`
 inventado.
 
@@ -68,10 +73,10 @@ const p = prov.from(SENADO_LEGIS, {
 
 `unstable` é derivado pela lib (`attempts > requests` ou alguma anomalia); `anomalies` é
 somado por classe e ordenado no vocabulário, então a ordem de coleta não muda os bytes. No
-rodapé, uma linha ao leitor aparece **só quando instável**: *"Obtenção instável: 5
+rodapé da 1.x, uma linha ao leitor aparece **só quando instável**: *"Obtenção instável: 5
 tentativas para 3 consultas à origem (2 tempos de resposta esgotados)."* Semântica
 completa em [`docs/contrato-proveniencia-v1.md`](docs/contrato-proveniencia-v1.md) §3;
-regra de compatibilidade da linha 1.x em §8.
+regra de compatibilidade da linha 1.x e rollout da 2.0 em §8.
 
 ### O `outputSchema` da tool: importe, não transcreva
 

@@ -94,6 +94,10 @@ export const PROVENANCE_OPTIONS: ProvenanceContextOptions = {
   metaNamespace: "com.exemplo.exemplo-mcp",
   locale: "pt-BR",
   timezone: "utc",
+  // Servidor novo nasce no contrato 2.0: a resposta leva proveniência; o diagnóstico de
+  // obtenção (`retrieval`) vai à telemetria. Sem conector antigo, o tempo 1 do rollout
+  // (§8 do contrato no mcp-provenance) não se aplica.
+  contractVersion: "2.0",
 };
 
 /**

@@ -37,7 +37,7 @@ export const RETRIEVAL_OBJECT_JSON_SCHEMA = {
   type: "object" as const,
   description:
     "Diagnóstico de origem da chamada: como o dado foi obtido. Medição real do servidor; " +
-    "unstable=true pede ao agente que trate o dado como obtido com dificuldade",
+    "só na linha 1.x do contrato; a 2.0 não o emite",
   properties: {
     requests: {
       type: "integer" as const,
@@ -138,7 +138,7 @@ export const REVISION_OBJECT_JSON_SCHEMA = {
 export const CONCISE_BLOCK_JSON_SCHEMA = {
   type: "object" as const,
   description:
-    "Bloco de proveniência: fonte, URL, competência, extração, diagnóstico de origem, citação e licença; " +
+    "Bloco de proveniência: fonte, URL, competência, extração, citação e licença; " +
     "e, só quando há o que dizer, de onde veio cada parte, avisos da fonte, o que o servidor calculou e se o " +
     "dado ainda pode mudar",
   properties: {
@@ -176,7 +176,8 @@ export const CONCISE_BLOCK_JSON_SCHEMA = {
     derivation_note: str("O que o servidor calculou; presente junto com derived"),
     revision: REVISION_OBJECT_JSON_SCHEMA,
   },
-  required: ["source", "source_url", "data_vintage", "retrieved_at", "retrieval", "citation", "license"],
+  // `retrieval` declarada e NÃO exigida desde a lib 0.5.0: a 1.x a emite, a 2.0 não (§8).
+  required: ["source", "source_url", "data_vintage", "retrieved_at", "citation", "license"],
   additionalProperties: false as const,
 } satisfies JsonSchemaObject;
 
@@ -265,7 +266,7 @@ export const DETAILED_BLOCK_JSON_SCHEMA = {
     "derived",
     "derivation_note",
     "served_from_cache",
-    "retrieval",
+    // `retrieval`: declarada e não exigida desde a lib 0.5.0 (a 2.0 não a emite, §8).
     "field_sources",
   ],
   additionalProperties: false as const,
@@ -309,7 +310,7 @@ export const ConciseBlockSchema = z
     source_url: z.string(),
     data_vintage: z.string().nullable(),
     retrieved_at: z.string(),
-    retrieval: RetrievalOutputZod.nullable(),
+    retrieval: RetrievalOutputZod.nullable().optional(),
     citation: z.string(),
     license: z.string().nullable(),
     field_sources: z.array(FieldSourceOutputZod).min(1).optional(),
@@ -352,7 +353,7 @@ export const DetailedBlockSchema = z
     derived: z.boolean(),
     derivation_note: z.string().nullable(),
     served_from_cache: z.boolean().nullable(),
-    retrieval: RetrievalOutputZod.nullable(),
+    retrieval: RetrievalOutputZod.nullable().optional(),
     field_sources: z.array(FieldSourceOutputZod).nullable(),
     revision: RevisionOutputZod.nullable().optional(),
   })

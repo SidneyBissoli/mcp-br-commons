@@ -1,6 +1,6 @@
 {
   "name": "@sbissoli/mcp-telemetry",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Leitura do envelope da resposta de um servidor MCP para a telemetria: separa 'o servidor devolveu HTTP 200' de 'esta mensagem JSON-RPC falhou, e com que classe', lendo SSE ou JSON cru num ramo teado do corpo, sem segurar bytes do cliente e com prazo para streams que não terminam (subscriptions/listen)",
   "repository": {
     "type": "git",

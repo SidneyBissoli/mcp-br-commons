@@ -9,7 +9,7 @@ import {
   provenanceBlockJsonSchema,
 } from "../src/json-schema.js";
 import { renderConcise, renderDetailed } from "../src/render.js";
-import { CONTRACT_VERSION, CONTRACT_VERSIONS, LATEST_CONTRACT_VERSION, RetrievalAnomalyKindSchema } from "../src/schema.js";
+import { CONTRACT_VERSION, CONTRACT_VERSIONS, RetrievalAnomalyKindSchema } from "../src/schema.js";
 
 const ctx = createProvenanceContext({ metaNamespace: "com.exemplo.teste", timezone: "utc" });
 
@@ -25,12 +25,12 @@ const semRetrieval = ctx.build({
   field_sources: [{ fields: ["x"], source_url: "https://a.example/1" }],
 });
 
-// Bloco com TODA chave opcional presente, na versão mais nova que a lib emite: o schema
-// publicado tem de declarar exatamente o que ela emite no caso mais cheio.
+// Bloco com TODA chave opcional presente, na versão mais cheia que a lib emite (a 1.3: a
+// 2.0 só tira `retrieval`): o schema publicado declara exatamente o que ela emite.
 const cheioNaUltima = createProvenanceContext({
   metaNamespace: "com.exemplo.teste",
   timezone: "utc",
-  contractVersion: LATEST_CONTRACT_VERSION,
+  contractVersion: "1.3",
 }).build({
   source: "ILOSTAT",
   source_url: "https://sdmx.ilo.org/rest/data/ILO,DF_X/all",
@@ -54,15 +54,19 @@ const comRetrieval = ctx.build({
 });
 
 describe("JSON Schema das projeções (para o outputSchema das tools)", () => {
-  it("concise: required = as 7 chaves da 1.1; properties = tudo o que a versão mais nova emite no caso mais cheio, na mesma ordem; objeto fechado", () => {
-    expect(CONCISE_BLOCK_JSON_SCHEMA.required).toEqual(Object.keys(renderConcise(semRetrieval)));
+  it("concise: required = o que 1.x e 2.0 emitem em comum (as 7 chaves da 1.1 menos retrieval); properties = o caso mais cheio, na mesma ordem; objeto fechado", () => {
+    expect(CONCISE_BLOCK_JSON_SCHEMA.required).toEqual(
+      Object.keys(renderConcise(semRetrieval)).filter((k) => k !== "retrieval"),
+    );
     expect(Object.keys(CONCISE_BLOCK_JSON_SCHEMA.properties)).toEqual(Object.keys(renderConcise(cheioNaUltima)));
     expect(CONCISE_BLOCK_JSON_SCHEMA.additionalProperties).toBe(false);
   });
 
   it("detailed: idem para renderDetailed; contract_version aceita exatamente as versões que a lib emite", () => {
-    // required = o que a 1.1 emite; properties = o que a versão mais nova emite (revision a mais).
-    expect(DETAILED_BLOCK_JSON_SCHEMA.required).toEqual(Object.keys(renderDetailed(semRetrieval)));
+    // required = o que a 1.1 emite menos retrieval (a 2.0 não a emite); properties = o caso mais cheio.
+    expect(DETAILED_BLOCK_JSON_SCHEMA.required).toEqual(
+      Object.keys(renderDetailed(semRetrieval)).filter((k) => k !== "retrieval"),
+    );
     expect(Object.keys(DETAILED_BLOCK_JSON_SCHEMA.properties)).toEqual(Object.keys(renderDetailed(cheioNaUltima)));
     expect(DETAILED_BLOCK_JSON_SCHEMA.properties.contract_version.enum).toEqual([...CONTRACT_VERSIONS]);
     expect(CONTRACT_VERSIONS).toContain(CONTRACT_VERSION);

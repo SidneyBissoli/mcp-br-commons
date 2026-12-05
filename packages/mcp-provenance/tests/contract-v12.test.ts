@@ -155,7 +155,7 @@ describe("segundo tempo: contractVersion 1.2", () => {
   });
 
   it("contractVersion desconhecida é recusada na criação do contexto", () => {
-    expect(() => createProvenanceContext({ ...base, contractVersion: "2.0" as never })).toThrow(/desconhecida/);
+    expect(() => createProvenanceContext({ ...base, contractVersion: "9.9" as never })).toThrow(/desconhecida/);
   });
 });
 

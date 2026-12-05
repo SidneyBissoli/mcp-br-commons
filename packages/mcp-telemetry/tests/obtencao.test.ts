@@ -43,4 +43,14 @@ describe("colunasDeObtencao: o diagnóstico de obtenção nas posições fixas d
       tentativas: 1,
     });
   });
+
+  it("aceita a medição com anomalies: undefined (exactOptionalPropertyTypes)", () => {
+    // O RetrievalInput do mcp-provenance admite a chave presente e indefinida.
+    const r: { requests: number; attempts: number; anomalies: undefined } = {
+      requests: 1,
+      attempts: 1,
+      anomalies: undefined,
+    };
+    expect(colunasDeObtencao(r)).toEqual({ anomalias: "", idas: 1, tentativas: 1 });
+  });
 });

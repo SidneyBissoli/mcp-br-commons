@@ -32,6 +32,7 @@ exceptions and server factory.
 | `LIMITE_RESPOSTA_CARACTERES`, `CasoAmplo`, `limitesAnunciados`, `argsDoTeto` | size gate (80k characters — what Claude Code passes through) and ceiling gate |
 | `objetosSemTotal`, `soCodigo` | static guard: an object with `count` and no `total` inside the handler of a tool that advertises `limite` |
 | `guardaDeModo`, `MARCADOR_DE_MODO` | every parameter whose description says it depends on the mode has a rule (or a listed exception) |
+| `avaliarOverrides` · `@sbissoli/mcp-tool-tests/vitest` → `suiteDosOverrides` | the npm `overrides` sentinel: reads `package.json` and `package-lock.json` and fails, naming the override to remove, when the third party fixed it (every package that pulls the dependency — in a nested override, every package under the parent — already asks within the override's range) or nobody pulls it any more. A patch stays correct after the upstream fix, so nobody removes it; this is the test that tells. Root, workspace folders and optional peers are out of the count; `mantidos` keeps a redundant one on purpose, with the reason |
 
 ## Glossary
 
@@ -45,6 +46,7 @@ exceptions and server factory.
 | `limite` / `pagina` | page size / page number parameters |
 | `teto` | ceiling (the maximum `limite` a tool advertises) |
 | `modo` | mode (a parameter like `tipo`, `modo`, `estatisticas`) |
+| `mantidos` | kept (overrides kept on purpose) |
 
 ## License
 

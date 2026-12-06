@@ -32,6 +32,7 @@ servidor guarda os próprios casos, verificações, exceções e o jeito de cria
 | `LIMITE_RESPOSTA_CARACTERES`, `CasoAmplo`, `limitesAnunciados`, `argsDoTeto` | portão de tamanho (80 mil caracteres — o que o Claude Code deixa passar) e de teto |
 | `objetosSemTotal`, `soCodigo` | guarda estática: objeto com `count` e sem `total` dentro do handler de uma ferramenta que anuncia `limite` |
 | `guardaDeModo`, `MARCADOR_DE_MODO` | todo parâmetro cuja descrição diz depender do modo tem regra (ou exceção listada) |
+| `avaliarOverrides` · `@sbissoli/mcp-tool-tests/vitest` → `suiteDosOverrides` | a sentinela dos `overrides` do npm: lê `package.json` e `package-lock.json` e reprova, dizendo qual override remover, quando o terceiro consertou (todo pacote que puxa a dependência — no override aninhado, todo pacote sob o pai — já pede dentro da faixa do override) ou ninguém mais a puxa. O remendo continua correto depois do conserto de lá, e por isso ninguém o tira; este é o teste que avisa. Raiz, pastas de workspace e peer opcional ficam fora da conta; `mantidos` guarda um redundante de propósito, com o motivo |
 
 ## Licença
 

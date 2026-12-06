@@ -1,0 +1,1 @@
+{ "name": "fixture", "overrides": { "minimatch": "^9.0.5", "exceljs": { "glob": "^10.0.0" } } }

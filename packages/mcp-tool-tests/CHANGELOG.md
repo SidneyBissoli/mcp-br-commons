@@ -4,6 +4,32 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte — cada servidor faz
 bump explícito).
 
+## [0.6.0] — 2026-12-05
+
+### Adicionado
+
+- **A sentinela dos `overrides` do npm** (pedido do dono em 05/12/2026: todo remendo de defeito de
+  terceiro precisa de um mecanismo que descubra o conserto de lá e chegue a nós). Nasceu como
+  `tests/overrides-sentinela.test.ts` do senado-br-mcp-cloudflare (PR #243); aqui vira peça comum:
+  - `avaliarOverrides(manifesto, lock, subset)` no entrypoint principal (puro, sem vitest): cada
+    override do package.json achatado (aninhado em qualquer nível, pai com faixa, chave `"."`) e
+    classificado em `necessario`, `redundante` (todo pedido da dependência no escopo cabe na faixa)
+    ou `orfao` (ninguém a puxa), com a mensagem do que fazer. Escopo do aninhado = a subárvore de cada
+    cópia do pai, resolvida como o Node resolve. Raiz, pastas de workspace (links) e peer opcional
+    ficam fora; faixa que o semver não entende mantém o remendo.
+  - `suiteDosOverrides({ raiz?, mantidos? })` em `./vitest`: um teste por override, que reprova no
+    CI do PR (o do Dependabot que traz o pai consertado reprova com a instrução). `mantidos` guarda
+    um redundante de propósito, com o motivo, e reprova quando ele volta a ser necessário ou some.
+- Dependência nova: `semver` (`subset`).
+- Medido antes de publicar, contra os locks reais: os 5 overrides do senado seguem necessários (o
+  mesmo veredito do teste dele); `minimatch` no ibge e `sharp` no ilo, no uis e na raiz deste
+  monorepo já eram redundantes.
+
+### Removido
+
+- O override `sharp` da raiz do monorepo: redundante (o miniflare já pede 0.35.5); o lock não mudou
+  ao tirá-lo. A sentinela passa a vigiar a raiz (`tests/overrides-raiz.test.ts`).
+
 ## [0.5.0] — 2026-12-03
 
 ### Adicionado

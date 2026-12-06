@@ -37,6 +37,19 @@ export {
   type Gravacao,
   type Interacao,
 } from "./gravacao.js";
+export {
+  achatarOverrides,
+  avaliarOverrides,
+  resolverNoLock,
+  type AvaliacaoDeOverride,
+  type EntradaDoLock,
+  type LockfileNpm,
+  type ManifestoComOverrides,
+  type Override,
+  type Pedido,
+  type Subset,
+  type ValorDeOverride,
+} from "./overrides.js";
 export { MARCADOR_DE_MODO, guardaDeModo, type ResultadoDaGuardaDeModo } from "./modo.js";
 export {
   LIMITE_RESPOSTA_CARACTERES,

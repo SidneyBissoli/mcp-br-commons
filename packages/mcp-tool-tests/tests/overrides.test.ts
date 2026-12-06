@@ -5,6 +5,10 @@ import { achatarOverrides, avaliarOverrides, type LockfileNpm } from "../src/ind
 import { suiteDosOverrides } from "../src/vitest.js";
 
 const subset = (createRequire(import.meta.url)("semver") as { subset: (a: string, b: string) => boolean }).subset;
+const primeiro = <T>(x: T[]): T => {
+  if (x[0] === undefined) throw new Error("lista vazia");
+  return x[0];
+};
 const lock = (packages: LockfileNpm["packages"]): LockfileNpm => ({ packages });
 
 describe("achatarOverrides", () => {
@@ -25,27 +29,27 @@ describe("achatarOverrides", () => {
 
 describe("avaliarOverrides", () => {
   it("necessário quando algum pacote ainda pede fora da faixa do override", () => {
-    const [a] = avaliarOverrides(
+    const a = primeiro(avaliarOverrides(
       { overrides: { ws: "^8.23.0" } },
       lock({ "": {}, "node_modules/miniflare": { dependencies: { ws: "8.18.0" } }, "node_modules/ws": {} }),
       subset,
-    );
+    ));
     expect(a.estado).toBe("necessario");
     expect(a.precisam).toEqual([{ quem: "miniflare", faixa: "8.18.0" }]);
   });
 
   it("redundante quando todo pedido já cabe na faixa — e a mensagem diz o que remover", () => {
-    const [a] = avaliarOverrides(
+    const a = primeiro(avaliarOverrides(
       { overrides: { ws: "^8.23.0" } },
       lock({ "": {}, "node_modules/miniflare": { dependencies: { ws: "^8.23.1" } }, "node_modules/ws": {} }),
       subset,
-    );
+    ));
     expect(a.estado).toBe("redundante");
     expect(a.mensagem).toMatch(/o terceiro consertou.*miniflare \^8\.23\.1.*Remova o override ws/);
   });
 
   it("órfão quando ninguém puxa; a raiz e o workspace não contam como pedido", () => {
-    const [a] = avaliarOverrides(
+    const a = primeiro(avaliarOverrides(
       { overrides: { ws: "^8.23.0" } },
       lock({
         "": { dependencies: { ws: "^7.0.0" } },
@@ -53,7 +57,7 @@ describe("avaliarOverrides", () => {
         "node_modules/@s/x": { link: true },
       }),
       subset,
-    );
+    ));
     expect(a.estado).toBe("orfao");
   });
 
@@ -67,7 +71,7 @@ describe("avaliarOverrides", () => {
           "node_modules/b": { dependencies: { ws: "^8.24.0" } },
         }),
         subset,
-      )[0].estado;
+      )[0]?.estado;
     expect(base(true)).toBe("redundante");
     expect(base(false)).toBe("necessario");
   });
@@ -80,17 +84,17 @@ describe("avaliarOverrides", () => {
       "node_modules/minimatch": {},
       "node_modules/outro": { dependencies: { minimatch: "^3.0.0" } }, // fora da subárvore
     });
-    expect(avaliarOverrides({ overrides: { exceljs: { minimatch: "^11.0.1" } } }, l, subset)[0].estado).toBe("necessario");
-    l.packages["node_modules/archiver"].dependencies = { minimatch: "^11.0.2" };
-    expect(avaliarOverrides({ overrides: { exceljs: { minimatch: "^11.0.1" } } }, l, subset)[0].estado).toBe("redundante");
+    expect(avaliarOverrides({ overrides: { exceljs: { minimatch: "^11.0.1" } } }, l, subset)[0]?.estado).toBe("necessario");
+    l.packages["node_modules/archiver"]!.dependencies = { minimatch: "^11.0.2" };
+    expect(avaliarOverrides({ overrides: { exceljs: { minimatch: "^11.0.1" } } }, l, subset)[0]?.estado).toBe("redundante");
   });
 
   it("faixa que o semver não entende mantém o remendo (na dúvida, necessário)", () => {
-    const [a] = avaliarOverrides(
+    const a = primeiro(avaliarOverrides(
       { overrides: { ws: "^8.23.0" } },
       lock({ "": {}, "node_modules/a": { dependencies: { ws: "github:websockets/ws" } } }),
       subset,
-    );
+    ));
     expect(a.estado).toBe("necessario");
   });
 });

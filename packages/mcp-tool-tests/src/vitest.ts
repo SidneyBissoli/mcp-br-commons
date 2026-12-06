@@ -23,6 +23,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CasoDeTool } from "./casos.js";
 import { lerGravacao, reproduzirFetch } from "./gravacao.js";
 import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { avaliarOverrides, type LockfileNpm, type ManifestoComOverrides, type Subset } from "./overrides.js";
+
+const semverSubset: Subset = (createRequire(import.meta.url)("semver") as { subset: Subset }).subset;
 import { LIMITE_RESPOSTA_CARACTERES, argsDoTeto, type CasoAmplo, type LimiteDaTool } from "./tamanho.js";
 
 /** O que as suítes precisam do cliente de teste (`criarClienteDeTeste` de `./cliente` serve). */
@@ -219,6 +224,58 @@ export async function suiteDeTamanho(opcoes: OpcoesDoPortaoDeTamanho): Promise<v
         },
         { endpoint: `teto:${c.tool}`, ...caso },
       );
+    }
+  });
+}
+
+export interface OpcoesDosOverrides {
+  /** Pasta do package.json e do package-lock.json (padrão: o diretório de trabalho, a raiz do projeto). */
+  raiz?: string;
+  /**
+   * Overrides que o projeto decidiu manter mesmo redundantes, com o motivo (ex.: piso de segurança
+   * que o terceiro já cumpre, mas cuja regressão não se quer arriscar). Chave = o rótulo
+   * (`dep` ou `pai > dep`). Exceção que deixa de ser redundante reprova, para sair da lista.
+   */
+  mantidos?: Readonly<Record<string, string>>;
+}
+
+/**
+ * A SENTINELA DOS OVERRIDES como suíte: um teste por override do package.json, que reprova quando
+ * o terceiro consertou (o remendo ficou redundante) ou ninguém mais puxa a dependência (órfão),
+ * dizendo qual remover. Roda no CI de todo PR — o do Dependabot que traz o pai consertado reprova
+ * com a instrução, no momento em que alguém decide o merge. Projeto sem `overrides` tem um teste
+ * só, que passa. Ver `avaliarOverrides`.
+ *
+ * ```ts
+ * // tests/overrides-sentinela.test.ts
+ * import { suiteDosOverrides } from "@sbissoli/mcp-tool-tests/vitest";
+ * suiteDosOverrides();
+ * ```
+ */
+export function suiteDosOverrides(opcoes: OpcoesDosOverrides = {}): void {
+  const raiz = opcoes.raiz ?? process.cwd();
+  const manifesto = JSON.parse(readFileSync(join(raiz, "package.json"), "utf8")) as ManifestoComOverrides;
+  const lock = JSON.parse(readFileSync(join(raiz, "package-lock.json"), "utf8")) as LockfileNpm;
+  const avaliacoes = avaliarOverrides(manifesto, lock, semverSubset);
+  const mantidos = opcoes.mantidos ?? {};
+  describe("Sentinela dos overrides — o remendo sai quando o terceiro conserta", () => {
+    it("o lockfile tem a forma v2/v3 (packages)", () => {
+      expect(typeof lock.packages, "package-lock.json sem `packages`: regenere com npm 7 ou mais novo").toBe("object");
+    });
+    for (const a of avaliacoes) {
+      const motivo = mantidos[a.rotulo];
+      it(`${a.rotulo} ${a.faixa} ${motivo ? "é mantido de propósito" : "ainda é necessário"}`, () => {
+        if (motivo) {
+          expect(a.estado, `${a.rotulo} voltou a ser necessário: tire-o de \`mantidos\` (${motivo})`).not.toBe("necessario");
+        } else {
+          expect(a.estado, a.mensagem).toBe("necessario");
+        }
+      });
+    }
+    for (const rotulo of Object.keys(mantidos)) {
+      it(`a exceção ${rotulo} ainda existe no package.json`, () => {
+        expect(avaliacoes.some((a) => a.rotulo === rotulo), `${rotulo} não está mais nos overrides: tire-o de \`mantidos\``).toBe(true);
+      });
     }
   });
 }

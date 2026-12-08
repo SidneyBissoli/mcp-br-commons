@@ -141,6 +141,8 @@ Para o `mcp-surface`, há uma prova mais direta: capturar os sete endpoints no a
 - **O npm publica de forma assíncrona, e `npm view` enxerga ainda mais tarde**: ele lê o
   documento do PACOTE, que a CDN do npm guarda por 5 min (`max-age=300`), enquanto o documento
   da VERSÃO não fica em cache. Para esperar uma versão, `mcp-surface esperar-npm` (consulta o
-  documento da versão, o mesmo que o validador do MCP Registry lê); nunca um laço de `npm view`
-  (custava 2 a 4 min por release, medido em 07/12/2026).
+  documento da versão, o mesmo que o validador do MCP Registry lê); nunca um laço de `npm view`,
+  que somava ao processamento até 5 min de cache. O processamento em si é real e não se evita:
+  o documento da versão do mcp-surface 0.7.0 deu 404 por 189 s depois do `npm publish`
+  (08/12/2026).
 - **`mcp-evals` chama a API da Anthropic**: rodada paga só com pedido explícito do dono.

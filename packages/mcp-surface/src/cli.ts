@@ -33,12 +33,21 @@
  *       O que o registro publica para esta versão é o que está no ar — a
  *       conferência de um cliente, sem ler a trava. Fim da release. Padrões
  *       lidos do server.json do diretório atual. Sai com 1 se divergir.
+ *
+ *   mcp-surface esperar-npm [--pacote <nome npm>] [--versao <x.y.z>] [--prazo <segundos>]
+ *                           [--intervalo <segundos>] [--registro <url base>]
+ *       Espera a versão ficar visível no npm, consultando o documento DAQUELA
+ *       versão, que é o que o MCP Registry valida (src/npm.ts explica por que
+ *       não `npm view`). Padrões lidos do server.json (packages[] npm) ou, sem
+ *       ele, do package.json. Prazo padrão 600 s; `--prazo 0` consulta uma vez
+ *       (sai com 1 se a versão não está lá). Sem pacote npm, sai com 0.
  */
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { esperarVersaoNoNpm } from "./npm.js";
 import { conferirRegistro, gravarMetaNoServerJson } from "./registro.js";
 import { replay } from "./replay.js";
 import { VAR_ESCRITA } from "./trava.js";
@@ -158,8 +167,50 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  console.error("uso: mcp-surface <travar|verificar|replay|registro|conferir-registro> … (ver o cabeçalho de src/cli.ts ou o README)");
+  if (comando === "esperar-npm") {
+    const server = lerJson("server.json");
+    const pkgDoServer = (server?.["packages"] as { registryType?: string; identifier?: string; version?: string }[] | undefined)?.find(
+      p => p.registryType === "npm",
+    );
+    const pkg = server ? undefined : lerJson("package.json");
+    const pacote = opcao("pacote") ?? pkgDoServer?.identifier ?? (pkg?.["name"] as string | undefined);
+    const versao = opcao("versao") ?? pkgDoServer?.version ?? (pkg?.["version"] as string | undefined);
+    if (!pacote || !versao) {
+      if (server && !opcao("pacote")) {
+        console.log("server.json sem pacote npm em packages[] — nada a esperar.");
+        return 0;
+      }
+      console.error("uso: mcp-surface esperar-npm --pacote <nome npm> --versao <x.y.z> (ou rode na raiz, com server.json ou package.json)");
+      return 2;
+    }
+    const segundos = (nome: string, padrao: number) => {
+      const v = opcao(nome);
+      return (v === undefined ? padrao : Number(v)) * 1000;
+    };
+    const inicio = Date.now();
+    const r = await esperarVersaoNoNpm({
+      pacote,
+      versao,
+      prazoMs: segundos("prazo", 600),
+      intervaloMs: segundos("intervalo", 5),
+      ...(opcao("registro") ? { registro: opcao("registro")! } : {}),
+      log: linha => console.log(linha),
+    });
+    if (typeof r === "string") {
+      console.error(`${pacote}@${versao} não está visível no npm: ${r}`);
+      return 1;
+    }
+    console.log(
+      `npm expõe ${pacote}@${versao} (${Math.round((Date.now() - inicio) / 1000)} s); ` +
+        `atestação de proveniência: ${r.atestada ? "sim" : "NÃO"}; mcpName: ${r.mcpName ?? "(ausente)"}`,
+    );
+    return 0;
+  }
+
+  console.error("uso: mcp-surface <travar|verificar|replay|registro|conferir-registro|esperar-npm> … (ver o cabeçalho de src/cli.ts ou o README)");
   return 2;
 }
 
-process.exit(await main());
+// `exitCode`, não `process.exit()`: sair à força com o socket do fetch ainda
+// fechando aborta o Node no Windows (assert do libuv em async.c, exit 127).
+process.exitCode = await main();

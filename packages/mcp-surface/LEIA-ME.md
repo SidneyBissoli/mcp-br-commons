@@ -106,7 +106,11 @@ um estranho reproduz", de [Valentina Koniukhova](https://dev.to/yahhi/comment/3g
 6. **Publicar**: `mcp-surface registro --tool <tool> --args '{}'` no fim do `surface:lock`
    (a mesma tool da conferência do deploy), e `conferirMetaDoServerJson("server.json",
    "surface.lock.json", { chamada })` no teste da trava.
-7. **Depois do `mcp-publisher publish`**: `npx mcp-surface conferir-registro` lê a entrada da
+7. **Antes do `mcp-publisher publish`**: `npx mcp-surface esperar-npm` espera o npm servir o
+   documento da versão do `server.json`, que é o que o validador do registro lê. Não espere com
+   `npm view`: ele lê o documento do pacote, que a CDN do npm guarda por 5 minutos, e por isso
+   enxerga a versão nova até 5 minutos depois.
+8. **Depois do `mcp-publisher publish`**: `npx mcp-surface conferir-registro` lê a entrada da
    versão do `server.json` e a compara com o endpoint no ar, como um cliente — sem ler a trava.
 
 Qualquer pessoa confere: `node verify.mjs io.github.SidneyBissoli/bcb-br-mcp`

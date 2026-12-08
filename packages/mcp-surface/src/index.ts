@@ -46,3 +46,11 @@ export {
   type OpcoesConferirRegistro,
   type OpcoesMeta,
 } from "./registro.js";
+export {
+  esperarVersaoNoNpm,
+  lerVersaoNoNpm,
+  REGISTRO_NPM,
+  urlDaVersao,
+  type OpcoesEsperarNpm,
+  type VersaoNoNpm,
+} from "./npm.js";

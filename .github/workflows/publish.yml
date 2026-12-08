@@ -149,7 +149,9 @@ jobs:
           fi
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
-          if [ "$(npm view "$NAME@$VERSION" version 2>/dev/null || true)" = "$VERSION" ]; then
+          # Documento da VERSÃO, não `npm view` (cache de 5 min na CDN do npm):
+          # ver packages/mcp-surface/src/npm.ts. O CLI é o deste checkout, já buildado.
+          if node ../mcp-surface/dist/cli.js esperar-npm --pacote "$NAME" --versao "$VERSION" --prazo 0 >/dev/null 2>&1; then
             echo "npm ja tem $NAME@$VERSION — pulando publish"
           else
             # PROVENIÊNCIA depende da VISIBILIDADE DO REPOSITÓRIO, e só dela.
@@ -198,21 +200,13 @@ jobs:
 
       - name: Confirmar no registro
         working-directory: ${{ steps.alvo.outputs.dir }}
+        # O npm processa de forma assíncrona desde 2026 ("your package is being
+        # processed"). Espera pelo documento DAQUELA versão, que não fica em cache
+        # na CDN do npm; o laço de `npm view` que havia aqui lia o documento do
+        # pacote, guardado por 5 min, e por isso esperava minutos a mais (pacote
+        # NOVO, cujo 404 também fica em cache, passou de 5 min: mcp-telemetry
+        # 0.1.0, 02/12/2026). 15 min de prazo. O CLI é o deste checkout.
         run: |
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
-          # O npm processa de forma assíncrona desde 2026 ("your package is
-          # being processed"): já levou ~3 min no portfólio. Pacote NOVO leva
-          # mais: o @sbissoli/mcp-telemetry 0.1.0 (02/12/2026) não apareceu em
-          # 5 min e o run ficou vermelho com o pacote publicado. 15 min de janela.
-          for i in $(seq 1 60); do
-            if [ "$(npm view "$NAME@$VERSION" version 2>/dev/null || true)" = "$VERSION" ]; then
-              echo "npm confirmou $NAME@$VERSION"
-              npm view "$NAME@$VERSION" dist.attestations || echo "(sem atestacao — publicado por token, nao por OIDC)"
-              exit 0
-            fi
-            echo "tentativa $i: ainda nao visivel; aguardando 15s"
-            sleep 15
-          done
-          echo "::error::$NAME@$VERSION nao ficou visivel no npm apos 15 min"
-          exit 1
+          node ../mcp-surface/dist/cli.js esperar-npm --pacote "$NAME" --versao "$VERSION" --prazo 900

@@ -38,7 +38,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@sbissoli/mcp-surface": "^0.6.0",
+    "@sbissoli/mcp-surface": "^0.7.0",
     "semver": "^7.7.0"
   },
   "peerDependencies": {

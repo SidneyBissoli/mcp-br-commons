@@ -18,7 +18,7 @@ em release e chega a vários servidores ao mesmo tempo (comentário de abertura 
 | `packages/mcp-stats` | Motor de estatísticas para tools tabulares (média, mediana, percentis, topN, agruparPor, correlação), exibição por idioma, zero dependências |
 | `packages/mcp-search` | `search`/`fetch` do contrato Deep Research: schemas, envelope, índice em memória e a fábrica `registerDeepResearchTools` |
 | `packages/mcp-upstream` | Fetch comum: retry com backoff e Retry-After, timeout, orçamento por chamada e a contagem que alimenta o `retrieval` |
-| `packages/mcp-surface` | Impressão digital da superfície (`surface.lock.json`), publicada no MCP Registry desde a 0.5.0; CLI `mcp-surface` (`travar`, `verificar`, `replay`, `registro`, `conferir-registro`); forma canônica em `SPEC.md` |
+| `packages/mcp-surface` | Impressão digital da superfície (`surface.lock.json`), publicada no MCP Registry desde a 0.5.0; CLI `mcp-surface` (`travar`, `verificar`, `replay`, `registro`, `conferir-registro`, `esperar-npm`); forma canônica em `SPEC.md` |
 | `packages/mcp-evals` | Harness de evals de seleção de tool e de sessão longa (Messages API — **custa dinheiro**, só com pedido do dono) |
 | `packages/mcp-live-source` | Repórter de teste contra a fonte viva: veredito (`entregaDaOrigem` do mcp-upstream + `dependencia` + `deriva` por asserção), disjuntor, retentativa e a POLÍTICA (verde com `::warning title=Fonte indisponível::a, b`; 3 no disjuntor; 1 em deriva/ambíguo/alheio). Três formatos: script de captura (senado), adaptador vitest `./vitest` (`aoVivo`: fonte fora = teste pulado; nada capturado no arquivo = o `afterAll` lança e o arquivo falha, para o retry re-rodar em runner novo — medido no ibge em 22/10; escreve por `process.stdout.write`, porque o reporter padrão do vitest 5 engole o console) e smoke pós-deploy (`criarSmoke`, 0.3.0: tool com `isError` → SONDA direta na fonte por `createUpstream` + `entregaDaOrigem`; fonte fora = verde com aviso, fonte no ar = vermelho; sem disjuntor). Os títulos `TITULO_*` são contrato com o painel do portfólio |
 | `packages/mcp-telemetry` | Leitura do envelope da resposta para a telemetria (desfecho por `id` JSON-RPC, SSE ou JSON cru, ramo teado, nunca lança), com PRAZO para streams sem fim (`subscriptions/listen`); a classe do erro vem do `ClassificadorDeErro` de cada servidor; desde 0.2.0, `colunasDeObtencao` grava o diagnóstico de obtenção (idas, tentativas, anomalias) em `blob11`/`double4`/`double5` — é para onde o `retrieval` vai quando o servidor liga o contrato de proveniência 2.0, que o tirou da resposta. Nasceu da cópia `envelope.ts` que os sete servidores tinham (01/12/2026) |
@@ -138,6 +138,9 @@ Para o `mcp-surface`, há uma prova mais direta: capturar os sete endpoints no a
   Pacote novo que depende de outro irmão: conferir a ordem, não a sorte.
 - **Proveniência não é retroativa.** A atestação prende-se no ato de publicar: versão já
   publicada sem ela só se conserta com versão nova (#15).
-- **O npm publica de forma assíncrona**: a versão pode levar minutos para aparecer em
-  `npm view` — o `publish.yml` espera até 5 min.
+- **O npm publica de forma assíncrona, e `npm view` enxerga ainda mais tarde**: ele lê o
+  documento do PACOTE, que a CDN do npm guarda por 5 min (`max-age=300`), enquanto o documento
+  da VERSÃO não fica em cache. Para esperar uma versão, `mcp-surface esperar-npm` (consulta o
+  documento da versão, o mesmo que o validador do MCP Registry lê); nunca um laço de `npm view`
+  (custava 2 a 4 min por release, medido em 07/12/2026).
 - **`mcp-evals` chama a API da Anthropic**: rodada paga só com pedido explícito do dono.

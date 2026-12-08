@@ -1,6 +1,6 @@
 {
   "name": "@sbissoli/mcp-tool-tests",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "As camadas de teste por ferramenta dos servidores MCP do portfólio: tabela de casos com conteúdo conferido, gravação e reprodução das fontes pelo fetch, cliente MCP de teste, guarda de cobertura derivada do tools/list, portões de tamanho e de teto do limite, e as guardas estáticas de total e de parâmetro de modo",
   "repository": {
     "type": "git",

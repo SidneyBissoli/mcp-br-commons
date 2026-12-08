@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte — cada servidor faz
 bump explícito).
 
+## [0.6.1] — 2026-12-08
+
+### Alterado
+
+- Dependência `@sbissoli/mcp-surface` de `^0.6.0` para `^0.7.0`. Sem mudança no que este pacote
+  usa dele; os servidores que já subiram o mcp-surface para a 0.7.0 (o `esperar-npm` do
+  `publish.yml`) deixam de carregar uma segunda cópia, a 0.6.0, só para este pacote.
+
 ## [0.6.0] — 2026-12-05
 
 ### Adicionado

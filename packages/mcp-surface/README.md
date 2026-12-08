@@ -127,7 +127,11 @@ the "only what a stranger can reproduce" cut from
    });
    ```
 
-7. **After `mcp-publisher publish`**: `npx mcp-surface conferir-registro` ("check the registry")
+7. **Before `mcp-publisher publish`**: `npx mcp-surface esperar-npm` ("wait for npm") waits
+   until npm serves the document of the version in `server.json`, the one the registry's
+   validator reads. Do not wait with `npm view`: it reads the package document, which npm's CDN
+   caches for 5 minutes, so it lags the version document by up to that long.
+8. **After `mcp-publisher publish`**: `npx mcp-surface conferir-registro` ("check the registry")
    reads the entry for the version in `server.json` and compares it with the live endpoint, the
    way a client would — it does not read the lock.
 
@@ -250,6 +254,7 @@ The API keeps its Portuguese identifiers, so code that imports it uses them as w
 | `verificar` | verify the live endpoint against the lock |
 | `registro` | write the fingerprint into `server.json` for the registry |
 | `conferir-registro` / `conferirRegistro` | check the registry entry against the live endpoint, as a client |
+| `esperar-npm` / `esperarVersaoNoNpm` | wait until npm serves a just-published version (the document the registry validates) |
 | `conferirMetaDoServerJson` | check that `server.json` publishes what the lock produces |
 | `apiKeyAusente` / `apiKeyPresente` | API key unset / set |
 

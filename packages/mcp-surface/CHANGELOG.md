@@ -8,6 +8,30 @@ seguinte — cada servidor faz bump explícito).
 e, pela regra da trava, obrigaria cada servidor a subir de versão sem ter mudado nada.
 Mudança de normalização é major (ou minor em 0.x), com nota de migração.
 
+## [0.7.0] — 2026-12-07
+
+A forma canônica NÃO muda (`mcp-surface/1`): nenhum sha256 muda. Minor porque o CLI ganha um
+subcomando que os `publish.yml` passam a chamar; cada servidor sobe `^0.7.0`.
+
+### Adicionado
+
+- **`mcp-surface esperar-npm`** e `esperarVersaoNoNpm` / `lerVersaoNoNpm` / `urlDaVersao`
+  (`src/npm.ts`): espera uma versão recém-publicada ficar visível no npm consultando o
+  documento DAQUELA versão (`<registro>/<pacote>/<versão>`), o mesmo que o validador do MCP
+  Registry lê, a cada 5 s, por até 10 min (`--prazo 0` = uma consulta). Informa se a versão
+  saiu com atestação de proveniência e qual `mcpName` publicou. Substitui os laços de
+  `npm view` copiados nos `publish.yml` do portfólio: `npm view` lê o documento do PACOTE,
+  que a CDN do npm guarda por 5 min (`cache-control: max-age=300`, `cf-cache-status: HIT`,
+  medido em 07/12/2026), enquanto o da versão não é guardado (`DYNAMIC`). Os laços esperavam o
+  cache expirar por um documento que o registro nem lê: 1m47s, 2m01s e 4m03s nas três
+  últimas releases do senado.
+
+### Corrigido
+
+- O CLI termina por `process.exitCode` em vez de `process.exit()`: sair à força com o socket
+  do `fetch` ainda fechando abortava o Node no Windows (assert do libuv em `async.c`, exit 127,
+  com a resposta já certa).
+
 ## [0.6.0] — 2026-10-11
 
 A forma canônica NÃO muda (`mcp-surface/1`, SPEC intacta): nenhum sha256 publicado muda. Muda

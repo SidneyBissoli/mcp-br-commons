@@ -13,6 +13,8 @@
  *    tudo (quem digita "6579" quer a tabela 6579), depois título, palavras-chave
  *    e texto, nessa ordem; prefixo (consulta "popul", campo "populacao") vale
  *    metade;
+ *  - um ano no meio da pergunta é ano, não código: em "população censo 2022" o
+ *    item de código 2022 não ganha nada por ele (ver `anosDaConsulta`);
  *  - cobertura pesa mais que repetição: cada token DISTINTO da consulta que
  *    casou soma um bônus fixo, para uma entrada que casa dois termos
  *    fracamente vencer uma que casa um termo várias vezes;
@@ -81,6 +83,32 @@ export function tokenize(value: string): string[] {
   return [...seen];
 }
 
+/** Um número de quatro algarismos que pode ser ano, sozinho (o "2019" de "2019-8" é pedaço de código). */
+const YEAR = /(?<![\w-])(?:18|19|20)\d{2}(?![\w-])/g;
+/** A palavra que, logo antes do número, diz que ele é código. */
+const CODE_WORDS = new Set([
+  "tabela", "tab", "serie", "codigo", "cod", "indicador", "agregado", "id",
+  "table", "series", "code", "indicator",
+]);
+
+/**
+ * Os números da consulta que são ano, e não código.
+ *
+ * Catálogo numerado sem letra tem código que coincide com ano (a tabela 2022 do
+ * SIDRA é de moradores por dormitório), e o peso do `id` punha esse item no topo
+ * de qualquer pergunta com o ano. É código quando vem sozinho ("2022") ou logo
+ * depois de quem o anuncia: "tabela 2022", ou o prefixo dos ids ("sidra 2022").
+ */
+function anosDaConsulta(queryNorm: string, prefixos: ReadonlySet<string>): Set<string> {
+  const anos = new Set<string>();
+  if (tokenize(queryNorm).length < 2) return anos;
+  for (const { 0: ano, index } of queryNorm.matchAll(YEAR)) {
+    const anterior = queryNorm.slice(0, index).match(/([a-z0-9]+)[^a-z0-9]*(?:n[^a-z0-9]+)?$/)?.[1] ?? "";
+    if (!CODE_WORDS.has(anterior) && !prefixos.has(anterior)) anos.add(ano);
+  }
+  return anos;
+}
+
 interface IndexedEntry {
   readonly entry: IndexEntry;
   readonly order: number;
@@ -115,10 +143,17 @@ function fieldHit(fieldTokens: readonly string[], token: string): number {
   return best;
 }
 
-function score(indexed: IndexedEntry, queryNorm: string, queryTokens: readonly string[]): number {
+function score(
+  indexed: IndexedEntry,
+  queryNorm: string,
+  queryTokens: readonly string[],
+  anos: ReadonlySet<string>
+): number {
   let total = 0;
   let covered = 0;
   for (const token of queryTokens) {
+    // O código do item repete-se no título e nas palavras-chave: nenhum campo conta.
+    if (anos.has(token) && indexed.idTokens.includes(token)) continue;
     const id = indexed.idNorm === token ? 1 : fieldHit(indexed.idTokens, token);
     const title = fieldHit(indexed.titleTokens, token);
     const keywords = fieldHit(indexed.keywordTokens, token);
@@ -147,6 +182,10 @@ function toResult(entry: IndexEntry): SearchResult {
  */
 export function createIndex(entries: readonly IndexEntry[]): SearchIndex {
   const indexed = entries.map((entry, order) => indexEntry(entry, order));
+  // "sidra" em "sidra:6579": o primeiro pedaço do id, quando há outro depois.
+  const prefixos = new Set(
+    indexed.flatMap(({ idTokens }) => (idTokens.length > 1 && idTokens[0] ? [idTokens[0]] : []))
+  );
   return {
     size: indexed.length,
     search(query, options) {
@@ -154,10 +193,11 @@ export function createIndex(entries: readonly IndexEntry[]): SearchIndex {
       const queryNorm = normalizeText(query);
       const queryTokens = tokenize(query);
       if (limit === 0 || queryTokens.length === 0) return [];
+      const anos = anosDaConsulta(queryNorm, prefixos);
 
       const scored: Array<{ score: number; item: IndexedEntry }> = [];
       for (const item of indexed) {
-        const s = score(item, queryNorm, queryTokens);
+        const s = score(item, queryNorm, queryTokens, anos);
         if (s > 0) scored.push({ score: s, item });
       }
       scored.sort((a, b) => b.score - a.score || a.item.order - b.item.order);

@@ -5,6 +5,16 @@ semver; em 0.x, superfície publicada que muda é minor (caret `^0.x` não cobre
 seguinte — cada servidor faz bump explícito). As versões anteriores a 0.7.0 estão no
 histórico do git (`git log -- packages/mcp-search`).
 
+## [0.11.1] — 2026-12-16
+
+### Corrigido
+
+- **Ano na pergunta não é código do item.** Em catálogo com id numérico, o peso do `id`
+  punha no topo de qualquer pergunta com ano o item de mesmo número: no ibge, "população
+  censo 2022" abria com a tabela 2022, de moradores por dormitório. Um número de 1800 a 2099
+  acompanhado de outras palavras passa a valer só onde não é o código do item. Sozinho
+  ("2022"), anunciado ("tabela 2022", "sidra 2022") ou com hífen ("2019-8"), segue código.
+
 ## [0.11.0] — 2026-12-04
 
 ### Adicionado

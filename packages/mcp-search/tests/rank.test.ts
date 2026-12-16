@@ -165,6 +165,37 @@ describe("ano na pergunta × código igual a um ano", () => {
   });
 });
 
+describe("o item cujo nome é a consulta", () => {
+  const item = (id: string, title: string): IndexEntry => ({ id, title, url: `https://x/${id}` });
+  const sobre = (termo: string, n: number): IndexEntry[] =>
+    Array.from({ length: n }, (_, i) => item(`sidra:${100 + i}`, `Tabela ${100 + i} — Dados de ${termo}`));
+  const ids = (acervo: IndexEntry[], q: string) =>
+    createIndex(acervo).search(q).map((r) => r.id);
+
+  it("vem antes dos que só o citam", () => {
+    const acervo = [...sobre("São Paulo", 3), item("mun:1", "São Paulo de Olivença (AM)"), item("mun:2", "São Paulo (SP)")];
+    expect(ids(acervo, "são paulo")[0]).toBe("mun:2");
+    expect(ids(acervo, "São Paulo (SP)")[0]).toBe("mun:2");
+    expect(ids(acervo, "são paulo")).toHaveLength(5);
+  });
+
+  it("nomes compridos do mesmo tipo não o fazem parecer palavra comum", () => {
+    const serras = Array.from({ length: 30 }, (_, i) => item(`mun:${i}`, `Vila ${i} da Serra (RS)`));
+    expect(ids([...serras, item("mun:99", "Serra (ES)")], "serra")[0]).toBe("mun:99");
+  });
+
+  it("palavra comum: o assunto primeiro, o homônimo garantido na última vaga", () => {
+    const r = ids([...sobre("saúde", 20), item("mun:1", "Saúde (BA)")], "saúde");
+    expect(r).toHaveLength(10);
+    expect(r[0]).toBe("sidra:100");
+    expect(r[9]).toBe("mun:1");
+  });
+
+  it("compara por palavra inteira", () => {
+    expect(ids([item("mun:1", "Cuba (XX)"), item("mun:2", "Ubá (MG)")], "ubá")[0]).toBe("mun:2");
+  });
+});
+
 describe("rankEntries", () => {
   it("é o atalho para indexar e buscar de uma vez", () => {
     expect(rankEntries(acervo, "salvador")).toEqual(createIndex(acervo).search("salvador"));

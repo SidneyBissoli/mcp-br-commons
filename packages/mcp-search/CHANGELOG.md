@@ -14,6 +14,10 @@ histórico do git (`git log -- packages/mcp-search`).
   censo 2022" abria com a tabela 2022, de moradores por dormitório. Um número de 1800 a 2099
   acompanhado de outras palavras passa a valer só onde não é o código do item. Sozinho
   ("2022"), anunciado ("tabela 2022", "sidra 2022") ou com hífen ("2019-8"), segue código.
+- **O item cujo nome é a consulta vem primeiro.** No ibge, "São Paulo" abria com três
+  tabelas que citam a cidade, e 221 dos 5.298 nomes de município não abriam no próprio
+  município. Palavra comum fica de fora: quando o termo é assunto de mais itens de outro
+  tipo do que cabem na página ("saúde"), eles vêm antes e o homônimo leva a última vaga.
 
 ## [0.11.0] — 2026-12-04
 

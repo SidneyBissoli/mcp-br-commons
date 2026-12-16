@@ -19,6 +19,10 @@
  *    casou soma um bônus fixo, para uma entrada que casa dois termos
  *    fracamente vencer uma que casa um termo várias vezes;
  *  - a frase inteira contida no título ganha bônus;
+ *  - o item cujo NOME é a consulta vem primeiro: "São Paulo" é o município antes
+ *    das tabelas que o citam. A exceção é a palavra comum ("Saúde" também é
+ *    município): se o termo é assunto de mais itens de outro tipo do que cabem na
+ *    página, eles vêm antes e o item homônimo fica com a última vaga;
  *  - desempate estável pela ordem de inserção (o chamador controla a ordem
  *    do acervo — catálogo oficial primeiro, p.ex.).
  *
@@ -109,24 +113,40 @@ function anosDaConsulta(queryNorm: string, prefixos: ReadonlySet<string>): Set<s
   return anos;
 }
 
+/** As palavras de um texto já normalizado, cercadas por espaço: compara por palavra inteira. */
+function palavras(norm: string): string {
+  return ` ${norm.replace(/[^a-z0-9]+/g, " ").trim()} `;
+}
+
 interface IndexedEntry {
   readonly entry: IndexEntry;
   readonly order: number;
   readonly idNorm: string;
   readonly idTokens: readonly string[];
   readonly titleNorm: string;
+  readonly titleWords: string;
+  /** O título sem o complemento final entre parênteses: "São Paulo (SP)" → "sao paulo". */
+  readonly nome: string;
+  /** Tipo do item, pelo prefixo do id ("mun" em "mun:3550308"); vazio quando não há. */
+  readonly tipo: string;
   readonly titleTokens: readonly string[];
   readonly keywordTokens: readonly string[];
   readonly textTokens: readonly string[];
 }
 
 function indexEntry(entry: IndexEntry, order: number): IndexedEntry {
+  const idNorm = normalizeText(entry.id);
+  const titleNorm = normalizeText(entry.title);
+  const titleWords = palavras(titleNorm);
   return {
     entry,
     order,
-    idNorm: normalizeText(entry.id),
+    idNorm,
     idTokens: tokenize(entry.id),
-    titleNorm: normalizeText(entry.title),
+    titleNorm,
+    titleWords,
+    nome: titleNorm.endsWith(")") ? palavras(titleNorm.replace(/\([^()]*\)$/, "")) : titleWords,
+    tipo: idNorm.match(/^([a-z0-9]+):/)?.[1] ?? "",
     titleTokens: tokenize(entry.title),
     keywordTokens: tokenize((entry.keywords ?? []).join(" ")),
     textTokens: tokenize(entry.text ?? ""),
@@ -195,13 +215,25 @@ export function createIndex(entries: readonly IndexEntry[]): SearchIndex {
       if (limit === 0 || queryTokens.length === 0) return [];
       const anos = anosDaConsulta(queryNorm, prefixos);
 
+      const consulta = palavras(queryNorm);
       const scored: Array<{ score: number; item: IndexedEntry }> = [];
+      const homonimos: IndexedEntry[] = [];
       for (const item of indexed) {
         const s = score(item, queryNorm, queryTokens, anos);
-        if (s > 0) scored.push({ score: s, item });
+        if (s === 0) continue;
+        if (item.nome === consulta || item.titleWords === consulta) homonimos.push(item);
+        else scored.push({ score: s, item });
       }
       scored.sort((a, b) => b.score - a.score || a.item.order - b.item.order);
-      return scored.slice(0, limit).map(({ item }) => toResult(item.entry));
+      const demais = scored.map(({ item }) => item);
+
+      const tipos = new Set(homonimos.map(({ tipo }) => tipo));
+      const citam = demais.filter((i) => !tipos.has(i.tipo) && i.titleWords.includes(consulta));
+      const pagina =
+        homonimos.length > 0 && citam.length > limit
+          ? [...demais.slice(0, limit - 1), ...homonimos.slice(0, 1)]
+          : [...homonimos, ...demais].slice(0, limit);
+      return pagina.map(({ entry }) => toResult(entry));
     },
   };
 }

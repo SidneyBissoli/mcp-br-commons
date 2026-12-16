@@ -126,6 +126,45 @@ describe("createIndex().search", () => {
   });
 });
 
+describe("ano na pergunta × código igual a um ano", () => {
+  const tabela = (cod: string, nome: string): IndexEntry => ({
+    id: `sidra:${cod}`,
+    title: `Tabela ${cod} — ${nome}`,
+    url: `https://sidra.ibge.gov.br/tabela/${cod}`,
+    keywords: [cod, "Censo Demográfico"],
+  });
+  const indice = createIndex([
+    tabela("2022", "Moradores por densidade de moradores por dormitório"),
+    tabela("1288", "População nos Censos Demográficos por situação do domicílio"),
+    tabela("9514", "População residente, Censo 2022"),
+    { id: "loinc:2019-8", title: "Carbon dioxide", url: "https://loinc.org/2019-8" },
+  ]);
+  const ids = (q: string) => indice.search(q).map((r) => r.id);
+
+  it("com outras palavras, o ano não traz o item de mesmo código ao topo", () => {
+    expect(ids("população censo 2022")).toEqual(["sidra:9514", "sidra:1288", "sidra:2022"]);
+    expect(ids("população 2022")).not.toContain("sidra:2022");
+  });
+
+  it("o ano escrito no título de outro item continua contando", () => {
+    expect(ids("censo 2022")[0]).toBe("sidra:9514");
+  });
+
+  it("sozinho, ou anunciado como código, é código", () => {
+    for (const q of ["2022", "tabela 2022", "Tabela nº 2022", "código: 2022", "sidra 2022", "sidra:2022"]) {
+      expect(ids(q)[0], q).toBe("sidra:2022");
+    }
+  });
+
+  it("pedaço de código com hífen não é ano", () => {
+    expect(ids("dioxide 2019-8")[0]).toBe("loinc:2019-8");
+  });
+
+  it("número que não é ano segue valendo como código no meio da frase", () => {
+    expect(ids("população 1288")[0]).toBe("sidra:1288");
+  });
+});
+
 describe("rankEntries", () => {
   it("é o atalho para indexar e buscar de uma vez", () => {
     expect(rankEntries(acervo, "salvador")).toEqual(createIndex(acervo).search("salvador"));

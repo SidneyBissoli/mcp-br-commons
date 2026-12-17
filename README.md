@@ -44,6 +44,9 @@ in Portuguese:
 - [`templates/pipeline-dados/`](templates/pipeline-dados) — recipe R → versioned Parquet →
   query, with `datapackage.json` (Frictionless v2), dataset CHANGELOG, license and citation
   (recipe in the folder's README)
+- [`templates/privacy/`](templates/privacy) — the privacy policy of a hosted server: one
+  text and one set of sections for every server, filled from the server's own code (what the
+  telemetry records, the upstreams, the license); the Claude Connectors Directory asks for it
 
 ## Development
 

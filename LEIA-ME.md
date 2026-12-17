@@ -45,6 +45,10 @@ Além dos pacotes, o monorepo abriga como **pastas copiáveis** (não importáve
 - [`templates/pipeline-dados/`](templates/pipeline-dados) — receita R → parquet
   versionado → consulta, com `datapackage.json` (Frictionless v2), CHANGELOG de
   dataset, licença e citação (receita no README da pasta)
+- [`templates/privacy/`](templates/privacy) — a política de privacidade do servidor
+  hospedado: um texto e as mesmas seções para todos, preenchidos a partir do código do
+  servidor (o que a telemetria grava, as fontes, a licença); o Claude Connectors Directory
+  a pede
 
 ## Desenvolvimento
 

@@ -8,6 +8,21 @@ seguinte — cada servidor faz bump explícito).
 e, pela regra da trava, obrigaria cada servidor a subir de versão sem ter mudado nada.
 Mudança de normalização é major (ou minor em 0.x), com nota de migração.
 
+## [0.8.0] — 2026-12-17
+
+A forma canônica NÃO muda (`mcp-surface/1`): nenhum sha256 muda. Minor porque a superfície
+publicada ganha um caminho novo.
+
+### Adicionado
+
+- **`@sbissoli/mcp-surface/anotacoes`**: `espelharTituloNasAnotacoes(server)` faz cada tool
+  registrada depois da chamada publicar o seu `title` também em `annotations.title`, e
+  `toolsSemTituloNasAnotacoes(tools)` é a guarda do teste (sem título, sem anotação ou os dois
+  diferentes). O Claude Connectors Directory lê o título só em `annotations.title` (política
+  do diretório, item 5E). A função nasceu no ibge (6.3.0, 16/12/2026) e foi copiada para o uis
+  no dia seguinte; medido em 17/12 no `tools/list` dos endpoints, ilo, medical e sih seguiam
+  sem a anotação. Import do SDK só de tipo: o bundle do Worker não cresce.
+
 ## [0.7.0] — 2026-12-07
 
 A forma canônica NÃO muda (`mcp-surface/1`): nenhum sha256 muda. Minor porque o CLI ganha um

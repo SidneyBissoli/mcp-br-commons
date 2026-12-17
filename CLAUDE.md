@@ -26,6 +26,7 @@ em release e chega a vários servidores ao mesmo tempo (comentário de abertura 
 | `packages/mcp-catalog` | Renovação do catálogo no D1 pelo próprio Worker (cron): `conferirTamanho` (piso absoluto e "não encolher mais de 10%" — resposta truncada da fonte nunca substitui um catálogo bom), `renovarCatalogo` (confere cada tabela e troca tudo num `db.batch`, uma transação) e `comandosDeSubstituicao` (uma linha por comando: o batch conta como UMA consulta no limite de 1.000 por invocação; 100 parâmetros por comando). Extraído do cron do ilo quando o uis foi o 2º com catálogo parado (03/12/2026). Sem tipos da Cloudflare (`BancoD1`) |
 | `templates/cloudflare-worker` | Esqueleto de hosting Cloudflare — copiar a pasta, não importar |
 | `templates/cloudflare-worker-container` | Borda Cloudflare na frente de um Cloudflare Container (servidor que não roda no isolate: DuckDB nativo, Python). Extraído do `sih-br-mcp/worker` quando o geosgb-br-mcp foi o 2º em contêiner (04/12/2026) — copiar, não importar |
+| `templates/privacy` | Política de privacidade do servidor hospedado: texto comum, marcadores preenchidos a partir do código (telemetria, fontes, licença); o Claude Connectors Directory a pede. Nasceu em 17/12/2026, quando sih e geosgb iam ao diretório sem política — copiar, não importar |
 | `templates/pipeline-dados` | Receita R → parquet versionado → consulta (Frictionless v2) — copiar, não importar |
 
 ### Quem consome (medido em 2026-10-08, `package.json` de cada servidor)

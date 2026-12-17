@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões s
 superfície publicada que muda é minor (o caret `^0.x` não cobre o minor seguinte — cada servidor faz
 bump explícito).
 
+## [Não publicado]
+
+### Alterado
+
+- Dependência `@sbissoli/mcp-surface` de `^0.7.0` para `^0.7.0 || ^0.8.0`. Este pacote só usa
+  o `./cliente`, que a 0.8.0 não muda; a faixa larga deixa o workspace ligar o mcp-surface
+  local e não obriga servidor nenhum a trocar de versão. Vai na próxima publicação deste pacote.
+
 ## [0.6.1] — 2026-12-08
 
 ### Alterado

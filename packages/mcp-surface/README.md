@@ -230,6 +230,29 @@ expect(impressaoDigital(normalizarSuperficie(superficieDoCard(card)))).toBe(lerT
 - `cardEmCache` (cached card) keeps the first build that succeeds, per isolate; a failure is
   not kept.
 
+## Title annotations (`@sbissoli/mcp-surface/anotacoes`)
+
+MCP has two places for a tool's display name: the tool's own `title` and the older
+`annotations.title`. The Claude Connectors Directory reads only the second (directory
+policy, item 5E) and lists a tool with just the first as "Missing title annotation".
+`espelharTituloNasAnotacoes(server)` wraps `registerTool` so every tool registered after
+the call publishes its `title` in `annotations.title` too, from one source: the two never
+diverge, and tools registered by other packages (`search`/`fetch` from
+`@sbissoli/mcp-search`) are covered. Call it **before** registering the tools; a tool
+registered earlier is missed, and `toolsSemTituloNasAnotacoes` is the test guard that
+catches it. The SDK import is type-only, so a Worker bundle gains nothing.
+
+```ts
+import { espelharTituloNasAnotacoes, toolsSemTituloNasAnotacoes } from "@sbissoli/mcp-surface/anotacoes";
+
+const server = new McpServer({ name: "x", version: "1.0.0" });
+espelharTituloNasAnotacoes(server); // before any registerTool
+registerAll(server);
+
+// server test: tools the directory would list without a title (must be [])
+expect(toolsSemTituloNasAnotacoes((await client.listTools()).tools)).toEqual([]);
+```
+
 ## Notes
 
 - An SDK update that touches `capabilities` also turns the lock red — on purpose: the client

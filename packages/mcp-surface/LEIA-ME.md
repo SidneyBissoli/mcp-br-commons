@@ -194,6 +194,28 @@ expect(impressaoDigital(normalizarSuperficie(superficieDoCard(card)))).toBe(lerT
   em valor no grafo — na borda do sih, 156 → 32 KiB gzip.
 - `cardEmCache` guarda a primeira montagem que dá certo, por isolate; falha não fica.
 
+## Título nas anotações (`@sbissoli/mcp-surface/anotacoes`)
+
+O MCP tem dois lugares para o nome de exibição de uma tool: o `title` da própria tool e o
+`annotations.title`, mais antigo. O Claude Connectors Directory lê só o segundo (política do
+diretório, item 5E) e lista quem declara só o primeiro como "Missing title annotation".
+`espelharTituloNasAnotacoes(server)` embrulha `registerTool`: toda tool registrada depois da
+chamada publica o seu `title` também em `annotations.title`, de uma fonte só, inclusive as
+registradas por outros pacotes (`search`/`fetch` do `@sbissoli/mcp-search`). Chamar **antes**
+de registrar as tools; a que vier antes fica de fora, e `toolsSemTituloNasAnotacoes` é a
+guarda do teste que pega isso. O import do SDK é só de tipo: o bundle do Worker não cresce.
+
+```ts
+import { espelharTituloNasAnotacoes, toolsSemTituloNasAnotacoes } from "@sbissoli/mcp-surface/anotacoes";
+
+const server = new McpServer({ name: "x", version: "1.0.0" });
+espelharTituloNasAnotacoes(server); // antes de qualquer registerTool
+registerAll(server);
+
+// teste do servidor: tools que o diretório listaria sem título (tem de ser [])
+expect(toolsSemTituloNasAnotacoes((await client.listTools()).tools)).toEqual([]);
+```
+
 ## Observações
 
 - Uma atualização do SDK que mexa nas `capabilities` também acende a trava — de propósito:
